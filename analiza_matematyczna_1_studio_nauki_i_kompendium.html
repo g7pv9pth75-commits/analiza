@@ -1,0 +1,2771 @@
+<!DOCTYPE html>
+<html lang="pl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analiza Matematyczna 1 — Studio Nauki i Kompendium</title>
+
+  <!-- Google Fonts: Inter (UI) & Newsreader (akcent akademicki) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX do idealnego renderowania wzorów LaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+          },
+          colors: {
+            forest: {
+              50: '#f2faf5',
+              100: '#dcf0e3',
+              200: '#bce0c9',
+              300: '#8cc9a4',
+              400: '#56aa79',
+              500: '#2f8a57',
+              600: '#1b703e',
+              700: '#165a33',
+              800: '#14532d',
+              900: '#103b22',
+              950: '#0a2314',
+            },
+            paper: {
+              50: '#fafbf9',
+              100: '#f4f7f4',
+              200: '#e6ece7',
+            },
+            warn: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              600: '#c2410c',
+              700: '#9a3412',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Płynna perspektywa 3D dla fiszek */
+    .perspective-1200 {
+      perspective: 1200px;
+    }
+    .flashcard-inner {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .flashcard-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flashcard-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flashcard-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Subtelna animacja wejścia */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.28s ease-out forwards;
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: gentleShake 0.28s ease-in-out;
+    }
+
+    /* Dopasowanie KaTeX w wąskich ekranach */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.25rem 0;
+    }
+
+    /* Estetyczny pasek przewijania */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(27, 112, 62, 0.25);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(27, 112, 62, 0.45);
+    }
+
+    /* Styl drukowania / eksportu kompendium do PDF */
+    @media print {
+      header,
+      #toastContainer,
+      .no-print,
+      #tab-games,
+      #tab-tasks {
+        display: none !important;
+      }
+      #tab-compendium {
+        display: block !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+      .pdf-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+      .avoid-break {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-paper-100 text-slate-800 dark:bg-[#0d1511] dark:text-slate-100 font-sans antialiased min-h-screen transition-colors duration-200">
+  <!-- Kontener na powiadomienia (zamiast alert) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- GÓRNY PASEK NAWIGACJI -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-[#111c16]/90 backdrop-blur-md border-b border-forest-200/70 dark:border-forest-900/80 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Lewy róg: Identyfikacja strony -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="switchMainTab('games')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-forest-700 to-forest-900 text-white flex items-center justify-center shadow-sm group-hover:shadow transition-shadow shrink-0">
+            <span class="font-serif text-lg font-semibold leading-none">&sum;</span>
+          </div>
+          <div class="truncate">
+            <div class="text-sm sm:text-base font-bold text-forest-900 dark:text-forest-100 tracking-tight truncate">
+              Analiza 1 <span class="text-forest-600 dark:text-forest-400 font-medium">· Kolokwium II</span>
+            </div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">
+              Kompendium, zadania i interaktywny trening
+            </div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Środek: Główne zakładki (Desktop) -->
+      <nav class="hidden md:flex items-center bg-paper-100 dark:bg-[#16241d] p-1 rounded-xl border border-forest-200/60 dark:border-forest-900/70">
+        <button id="nav-games" onclick="switchMainTab('games')" class="px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all">
+          Strefa Gier
+        </button>
+        <button id="nav-compendium" onclick="switchMainTab('compendium')" class="px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all">
+          Kompendium (PDF)
+        </button>
+        <button id="nav-tasks" onclick="switchMainTab('tasks')" class="px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all">
+          Przykładowe Zadania
+        </button>
+      </nav>
+
+      <!-- Prawy górny róg: Wybór gier, pasek gotowości i tryb nocny -->
+      <div class="flex items-center gap-2 relative">
+        <!-- Wskaźnik gotowości -->
+        <div class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-forest-50 dark:bg-forest-950/80 border border-forest-200/70 dark:border-forest-800/70" title="Twój postęp z fiszek i zadań">
+          <span class="text-xs font-medium text-forest-800 dark:text-forest-200">Gotowość</span>
+          <div class="w-16 h-1.5 bg-forest-200 dark:bg-forest-900 rounded-full overflow-hidden">
+            <div id="readinessBar" class="h-full bg-forest-600 dark:bg-forest-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <span id="readinessPct" class="text-xs font-bold text-forest-700 dark:text-forest-300 tabular-nums">0%</span>
+        </div>
+
+        <!-- MENU WYBORU GIER W PRAWYM GÓRNYM ROGU -->
+        <div class="relative">
+          <button
+            id="gameMenuBtn"
+            onclick="toggleGameMenu(event)"
+            class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 dark:bg-forest-600 dark:hover:bg-forest-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition-all cursor-pointer"
+            aria-expanded="false"
+            aria-haspopup="true"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Wybierz grę</span>
+            <svg id="gameMenuChevron" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <!-- Rozwijany panel z 5 trybami gier -->
+          <div
+            id="gameMenuDropdown"
+            class="hidden absolute right-0 mt-2.5 w-80 sm:w-96 rounded-2xl bg-white dark:bg-[#14201a] border border-forest-200 dark:border-forest-800 shadow-xl p-2 z-50 origin-top-right animate-fade-up"
+          >
+            <div class="px-3 py-2 border-b border-forest-100 dark:border-forest-900/80 mb-1 flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-forest-700 dark:text-forest-300">Tryby nauki i gry (5)</span>
+              <span class="text-[11px] text-slate-400">Kliknij, aby zagrać</span>
+            </div>
+
+            <div class="space-y-1">
+              <button onclick="selectGame('flashcards')" data-menu-game="flashcards" class="w-full text-left flex items-start gap-3 p-2.5 rounded-xl hover:bg-forest-50 dark:hover:bg-forest-900/50 transition-colors group">
+                <div class="w-9 h-9 rounded-lg bg-forest-100 dark:bg-forest-900 text-forest-700 dark:text-forest-300 flex items-center justify-center shrink-0 font-bold text-sm">01</div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-semibold text-slate-800 dark:text-slate-100 group-hover:text-forest-700 dark:group-hover:text-forest-300">Fiszki 3D</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-forest-100 dark:bg-forest-900/80 text-forest-700 dark:text-forest-300 font-medium">25 kart</span>
+                  </div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Aktywne powtórki wzorów, kryteriów i definicji z podpowiedziami.</p>
+                </div>
+              </button>
+
+              <button onclick="selectGame('triage')" data-menu-game="triage" class="w-full text-left flex items-start gap-3 p-2.5 rounded-xl hover:bg-forest-50 dark:hover:bg-forest-900/50 transition-colors group">
+                <div class="w-9 h-9 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 flex items-center justify-center shrink-0 font-bold text-sm">02</div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-semibold text-slate-800 dark:text-slate-100 group-hover:text-forest-700 dark:group-hover:text-forest-300">Dobór Metody</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-medium">Ściągawka</span>
+                  </div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Widzisz zadanie — w kilka sekund wybierz właściwe kryterium lub chwyt.</p>
+                </div>
+              </button>
+
+              <button onclick="selectGame('traps')" data-menu-game="traps" class="w-full text-left flex items-start gap-3 p-2.5 rounded-xl hover:bg-forest-50 dark:hover:bg-forest-900/50 transition-colors group">
+                <div class="w-9 h-9 rounded-lg bg-warn-100 dark:bg-orange-950/70 text-warn-700 dark:text-orange-300 flex items-center justify-center shrink-0 font-bold text-sm">03</div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-semibold text-slate-800 dark:text-slate-100 group-hover:text-forest-700 dark:group-hover:text-forest-300">Wykrywacz Pułapek</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-warn-50 dark:bg-orange-950/70 text-warn-700 dark:text-orange-300 font-medium">Prawda/Fałsz</span>
+                  </div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Nie daj się złapać na klasyczne haczyki kolokwialne i błędy znaków.</p>
+                </div>
+              </button>
+
+              <button onclick="selectGame('match')" data-menu-game="match" class="w-full text-left flex items-start gap-3 p-2.5 rounded-xl hover:bg-forest-50 dark:hover:bg-forest-900/50 transition-colors group">
+                <div class="w-9 h-9 rounded-lg bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 flex items-center justify-center shrink-0 font-bold text-sm">04</div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-semibold text-slate-800 dark:text-slate-100 group-hover:text-forest-700 dark:group-hover:text-forest-300">Łączenie Par</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 font-medium">Na czas</span>
+                  </div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Połącz granice specjalne, kryteria i definicje z ich wynikami.</p>
+                </div>
+              </button>
+
+              <button onclick="selectGame('exam')" data-menu-game="exam" class="w-full text-left flex items-start gap-3 p-2.5 rounded-xl hover:bg-forest-50 dark:hover:bg-forest-900/50 transition-colors group">
+                <div class="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0 font-bold text-sm">05</div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-semibold text-slate-800 dark:text-slate-100 group-hover:text-forest-700 dark:group-hover:text-forest-300">Symulator Kolokwium</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">10 pytań</span>
+                  </div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Przekrojowy sprawdzian z oceną 2.0–5.0 i omówieniem błędów.</p>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Przełącznik trybu jasnego/ciemnego -->
+        <button
+          id="themeToggle"
+          onclick="toggleTheme()"
+          class="p-2 rounded-xl border border-forest-200/80 dark:border-forest-800 bg-white dark:bg-[#16241d] text-slate-600 dark:text-forest-200 hover:bg-forest-50 dark:hover:bg-forest-900/60 transition-colors"
+          title="Przełącz tryb jasny / nocny"
+          aria-label="Przełącz motyw kolorystyczny"
+        >
+          <svg id="iconMoon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+          <svg id="iconSun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobilna nawigacja zakładek -->
+    <div class="md:hidden border-t border-forest-100 dark:border-forest-900/80 px-3 py-1.5 flex items-center justify-around gap-1 bg-white/95 dark:bg-[#111c16]/95">
+      <button id="mnav-games" onclick="switchMainTab('games')" class="flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all text-center">
+        Strefa Gier
+      </button>
+      <button id="mnav-compendium" onclick="switchMainTab('compendium')" class="flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all text-center">
+        Kompendium PDF
+      </button>
+      <button id="mnav-tasks" onclick="switchMainTab('tasks')" class="flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all text-center">
+        Zadania
+      </button>
+    </div>
+  </header>
+
+  <!-- GŁÓWNA ZAWARTOŚĆ -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- =================================================================== -->
+    <!-- ZAKŁADKA 1: STREFA GIER I TRENINGU                                   -->
+    <!-- =================================================================== -->
+    <section id="tab-games" class="space-y-6 animate-fade-up">
+      <!-- Pasek szybkiego wyboru gry (zsynchronizowany z prawym górnym rogiem) -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#131f19] p-3 rounded-2xl border border-forest-200/70 dark:border-forest-900/80 shadow-sm">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="selectGame('flashcards')" data-pill-game="flashcards" class="game-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+            Fiszki 3D
+          </button>
+          <button onclick="selectGame('triage')" data-pill-game="triage" class="game-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+            Dobór Metody
+          </button>
+          <button onclick="selectGame('traps')" data-pill-game="traps" class="game-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+            Wykrywacz Pułapek
+          </button>
+          <button onclick="selectGame('match')" data-pill-game="match" class="game-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+            Łączenie Par
+          </button>
+          <button onclick="selectGame('exam')" data-pill-game="exam" class="game-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+            Symulator Kolokwium
+          </button>
+        </div>
+        <button onclick="switchMainTab('compendium')" class="text-xs font-medium text-forest-700 dark:text-forest-300 hover:underline px-2 py-1">
+          Podgląd kompendium &rarr;
+        </button>
+      </div>
+
+      <!-- ===================== GRA 1: FISZKI 3D ===================== -->
+      <div id="game-flashcards" class="game-panel space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="font-serif text-2xl sm:text-3xl font-semibold text-forest-900 dark:text-forest-100">Fiszki 3D — Aktywna Powtórka</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Kliknij kartę lub wciśnij <kbd class="px-1.5 py-0.5 text-xs rounded bg-white dark:bg-forest-950 border border-slate-200 dark:border-forest-800">Spacja</kbd>, aby ją odwrócić. Oznaczaj opanowane pojęcia.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="shuffleFlashcards()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#16241d] border border-forest-200 dark:border-forest-800 hover:bg-forest-50 dark:hover:bg-forest-900/60 transition-colors">
+              Potasuj talię
+            </button>
+            <button onclick="resetFlashcardProgress()" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 bg-white dark:bg-[#16241d] border border-slate-200 dark:border-forest-800 hover:bg-slate-50 dark:hover:bg-forest-900/60 transition-colors">
+              Resetuj postęp
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtry działów -->
+        <div id="fcCategoryFilters" class="flex flex-wrap gap-2"></div>
+
+        <!-- Główna karta 3D -->
+        <div class="max-w-3xl mx-auto">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400 mb-2 px-1">
+            <span id="fcCounter">Karta 1 z 25</span>
+            <span id="fcMasteredStats" class="text-forest-700 dark:text-forest-300 font-semibold">Opanowane: 0 / 25</span>
+          </div>
+
+          <div class="perspective-1200 w-full min-h-[300px] sm:min-h-[340px] cursor-pointer select-none" onclick="flipFlashcard()">
+            <div id="flashcardInner" class="flashcard-inner relative w-full min-h-[300px] sm:min-h-[340px]">
+              <!-- PRZÓD FISZKI -->
+              <div class="flashcard-face absolute inset-0 rounded-3xl bg-white dark:bg-[#14201a] border border-forest-200/80 dark:border-forest-800 shadow-sm hover:shadow-md transition-shadow p-6 sm:p-10 flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-2">
+                  <span id="fcFrontBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-forest-50 dark:bg-forest-900/80 text-forest-700 dark:text-forest-300 border border-forest-200/70 dark:border-forest-800"></span>
+                  <span id="fcMasteredPill" class="hidden px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200">Opanowane</span>
+                </div>
+
+                <div class="my-auto py-4 text-center">
+                  <div id="fcFrontText" class="text-lg sm:text-2xl font-semibold text-slate-800 dark:text-slate-100 leading-relaxed"></div>
+                </div>
+
+                <div class="flex items-center justify-between pt-3 border-t border-forest-100 dark:border-forest-900/80">
+                  <button onclick="toggleHint(event)" class="text-xs font-semibold text-forest-700 dark:text-forest-300 hover:underline flex items-center gap-1">
+                    <span>Pokaż wskazówkę</span>
+                  </button>
+                  <span class="text-xs text-slate-400">Kliknij, aby zobaczyć odpowiedź</span>
+                </div>
+              </div>
+
+              <!-- TYŁ FISZKI -->
+              <div class="flashcard-face flashcard-back absolute inset-0 rounded-3xl bg-gradient-to-br from-forest-50 to-white dark:from-[#16271f] dark:to-[#111c16] border-2 border-forest-600/40 dark:border-forest-500/40 shadow-md p-6 sm:p-10 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase tracking-wider text-forest-700 dark:text-forest-300">Odpowiedź i wzór</span>
+                  <span id="fcBackBadge" class="text-xs text-slate-500 dark:text-slate-400"></span>
+                </div>
+
+                <div class="my-auto py-4 text-center overflow-y-auto max-h-[210px]">
+                  <div id="fcBackText" class="text-base sm:text-lg text-slate-800 dark:text-slate-100 leading-relaxed"></div>
+                </div>
+
+                <div class="pt-3 border-t border-forest-200/70 dark:border-forest-800/80 flex items-center justify-between text-xs text-slate-400">
+                  <span>Kliknij ponownie, aby wrócić do pytania</span>
+                  <span class="font-medium text-forest-700 dark:text-forest-300">Oceń poniżej &darr;</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel podpowiedzi -->
+          <div id="fcHintBox" class="hidden mt-3 p-3.5 rounded-2xl bg-warn-50 dark:bg-orange-950/40 border border-warn-100 dark:border-orange-900/60 text-sm text-warn-700 dark:text-orange-200">
+            <span class="font-bold">Wskazówka:</span> <span id="fcHintText"></span>
+          </div>
+
+          <!-- Sterowanie fiszką -->
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <button onclick="prevFlashcard()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-[#16241d] border border-forest-200 dark:border-forest-800 text-sm font-semibold hover:bg-forest-50 dark:hover:bg-forest-900/60 transition-colors">
+              &larr; Poprzednia
+            </button>
+
+            <div class="flex items-center gap-2">
+              <button onclick="markFlashcard(false)" class="px-4 py-2.5 rounded-xl bg-warn-50 dark:bg-orange-950/50 text-warn-700 dark:text-orange-200 border border-warn-100 dark:border-orange-900/60 text-sm font-semibold hover:bg-warn-100 dark:hover:bg-orange-950 transition-colors">
+                Do powtórki
+              </button>
+              <button onclick="markFlashcard(true)" class="px-5 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition-colors">
+                Umiem to!
+              </button>
+            </div>
+
+            <button onclick="nextFlashcard()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-[#16241d] border border-forest-200 dark:border-forest-800 text-sm font-semibold hover:bg-forest-50 dark:hover:bg-forest-900/60 transition-colors">
+              Następna &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== GRA 2: DOBÓR METODY ===================== -->
+      <div id="game-triage" class="game-panel hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="font-serif text-2xl sm:text-3xl font-semibold text-forest-900 dark:text-forest-100">Dobór Metody — Trening Szybkiej Decyzji</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Na kolokwium liczy się trafny pierwszy ruch. Zobacz wyrażenie i wskaż najskuteczniejszą metodę.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="px-3.5 py-2 rounded-xl bg-white dark:bg-[#16241d] border border-forest-200 dark:border-forest-800 text-xs font-semibold">
+              Seria: <span id="triageStreak" class="text-forest-700 dark:text-forest-300 font-bold">0</span>
+            </div>
+            <div class="px-3.5 py-2 rounded-xl bg-white dark:bg-[#16241d] border border-forest-200 dark:border-forest-800 text-xs font-semibold">
+              Wynik: <span id="triageScore" class="text-forest-700 dark:text-forest-300 font-bold">0 / 0</span>
+            </div>
+            <button onclick="initTriageGame()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-forest-50 dark:bg-forest-900/60 text-forest-800 dark:text-forest-200 border border-forest-200 dark:border-forest-800 hover:bg-forest-100 transition-colors">
+              Nowa runda
+            </button>
+          </div>
+        </div>
+
+        <div id="triageCard" class="max-w-3xl mx-auto rounded-3xl bg-white dark:bg-[#14201a] border border-forest-200/80 dark:border-forest-800 shadow-sm p-6 sm:p-8 space-y-6">
+          <div class="flex items-center justify-between">
+            <span id="triageTopic" class="px-3 py-1 rounded-full text-xs font-semibold bg-forest-50 dark:bg-forest-900 text-forest-700 dark:text-forest-300"></span>
+            <span id="triageProgress" class="text-xs font-medium text-slate-400"></span>
+          </div>
+
+          <div class="p-5 sm:p-6 rounded-2xl bg-paper-50 dark:bg-[#0e1712] border border-forest-100 dark:border-forest-900 text-center space-y-2">
+            <div id="triagePrompt" class="text-sm font-medium text-slate-500 dark:text-slate-400"></div>
+            <div id="triageFormula" class="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white py-2"></div>
+          </div>
+
+          <div id="triageOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+          <div id="triageFeedback" class="hidden rounded-2xl p-4 text-sm space-y-2"></div>
+
+          <div id="triageNextWrap" class="hidden flex justify-end">
+            <button onclick="nextTriageQuestion()" class="px-5 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold transition-colors">
+              Następne zadanie &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== GRA 3: WYKRYWACZ PUŁAPEK ===================== -->
+      <div id="game-traps" class="game-panel hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="font-serif text-2xl sm:text-3xl font-semibold text-forest-900 dark:text-forest-100">Wykrywacz Pułapek — Prawda czy Fałsz?</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Sprawdź swoją czujność wobec najczęstszych błędów na kolokwium z Analizy 1.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="px-3.5 py-2 rounded-xl bg-white dark:bg-[#16241d] border border-forest-200 dark:border-forest-800 text-xs font-semibold">
+              Trafienia: <span id="trapsScore" class="text-forest-700 dark:text-forest-300 font-bold">0</span>
+            </div>
+            <div class="px-3.5 py-2 rounded-xl bg-white dark:bg-[#16241d] border border-forest-200 dark:border-forest-800 text-xs font-semibold">
+              Seria: <span id="trapsStreak" class="text-warn-700 dark:text-orange-300 font-bold">0</span>
+            </div>
+            <button onclick="initTrapsGame()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-forest-50 dark:bg-forest-900/60 text-forest-800 dark:text-forest-200 border border-forest-200 dark:border-forest-800">
+              Od nowa
+            </button>
+          </div>
+        </div>
+
+        <div id="trapsCard" class="max-w-3xl mx-auto rounded-3xl bg-white dark:bg-[#14201a] border border-forest-200/80 dark:border-forest-800 shadow-sm p-6 sm:p-8 space-y-6">
+          <div class="flex items-center justify-between">
+            <span id="trapsCategory" class="px-3 py-1 rounded-full text-xs font-semibold bg-warn-50 dark:bg-orange-950/60 text-warn-700 dark:text-orange-300"></span>
+            <span id="trapsProgress" class="text-xs font-medium text-slate-400"></span>
+          </div>
+
+          <div class="min-h-[120px] flex items-center justify-center text-center p-5 rounded-2xl bg-paper-50 dark:bg-[#0e1712] border border-forest-100 dark:border-forest-900">
+            <div id="trapsStatement" class="text-lg sm:text-xl font-medium text-slate-800 dark:text-slate-100 leading-relaxed"></div>
+          </div>
+
+          <div id="trapsButtons" class="grid grid-cols-2 gap-4">
+            <button onclick="answerTrap(true)" class="py-4 px-5 rounded-2xl bg-forest-50 hover:bg-forest-100 dark:bg-forest-900/50 dark:hover:bg-forest-900 border-2 border-forest-600/30 hover:border-forest-600 text-forest-900 dark:text-forest-100 font-bold text-base transition-all">
+              PRAWDA
+            </button>
+            <button onclick="answerTrap(false)" class="py-4 px-5 rounded-2xl bg-warn-50 hover:bg-warn-100 dark:bg-orange-950/40 dark:hover:bg-orange-950/80 border-2 border-warn-600/30 hover:border-warn-600 text-warn-700 dark:text-orange-200 font-bold text-base transition-all">
+              FAŁSZ (Pułapka!)
+            </button>
+          </div>
+
+          <div id="trapsFeedback" class="hidden rounded-2xl p-4 text-sm leading-relaxed"></div>
+
+          <div id="trapsNextWrap" class="hidden flex justify-end">
+            <button onclick="nextTrapQuestion()" class="px-5 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold transition-colors">
+              Kolejne twierdzenie &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== GRA 4: ŁĄCZENIE PAR ===================== -->
+      <div id="game-match" class="game-panel hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="font-serif text-2xl sm:text-3xl font-semibold text-forest-900 dark:text-forest-100">Łączenie Par — Wzory i Kryteria</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Wybierz kafelek z lewej kolumny i dopasuj jego wynik lub warunek po prawej.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="loadMatchDeck(0)" data-match-deck="0" class="match-deck-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors">Granice specjalne</button>
+            <button onclick="loadMatchDeck(1)" data-match-deck="1" class="match-deck-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors">Kryteria szeregów</button>
+            <button onclick="loadMatchDeck(2)" data-match-deck="2" class="match-deck-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors">Ciągłość i Asymptoty</button>
+          </div>
+        </div>
+
+        <div class="max-w-4xl mx-auto rounded-3xl bg-white dark:bg-[#14201a] border border-forest-200/80 dark:border-forest-800 shadow-sm p-5 sm:p-7 space-y-5">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400 border-b border-forest-100 dark:border-forest-900 pb-3">
+            <span>Dopasowano: <strong id="matchCount" class="text-forest-700 dark:text-forest-300">0 / 6</strong></span>
+            <span>Błędy: <strong id="matchMistakes" class="text-warn-700 dark:text-orange-300">0</strong></span>
+            <span>Czas: <strong id="matchTimer" class="text-slate-800 dark:text-slate-200 tabular-nums">00:00</strong></span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+            <div class="space-y-2.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-forest-700 dark:text-forest-300 px-1">Wyrażenie / Pojęcie</div>
+              <div id="matchLeftCol" class="space-y-2.5"></div>
+            </div>
+            <div class="space-y-2.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-forest-700 dark:text-forest-300 px-1">Wynik / Warunek</div>
+              <div id="matchRightCol" class="space-y-2.5"></div>
+            </div>
+          </div>
+
+          <div id="matchCompleteBanner" class="hidden rounded-2xl p-5 bg-forest-50 dark:bg-forest-900/50 border border-forest-200 dark:border-forest-800 text-center space-y-3">
+            <div class="font-serif text-xl font-semibold text-forest-900 dark:text-forest-100">Zestaw ukończony!</div>
+            <p id="matchSummaryText" class="text-sm text-slate-600 dark:text-slate-300"></p>
+            <button onclick="loadMatchDeck((currentMatchDeck + 1) % matchDecks.length)" class="px-5 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold">
+              Następny zestaw &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== GRA 5: SYMULATOR KOLOKWIUM ===================== -->
+      <div id="game-exam" class="game-panel hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="font-serif text-2xl sm:text-3xl font-semibold text-forest-900 dark:text-forest-100">Symulator Kolokwium II (10 pytań)</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Przekrojowy test ze wszystkich 5 działów. Po zakończeniu otrzymasz ocenę oraz omówienie rozwiązań.</p>
+          </div>
+          <button onclick="startExam()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-forest-700 hover:bg-forest-800 text-white shadow-sm">
+            Rozpocznij nowe kolokwium
+          </button>
+        </div>
+
+        <div id="examContainer" class="max-w-3xl mx-auto rounded-3xl bg-white dark:bg-[#14201a] border border-forest-200/80 dark:border-forest-800 shadow-sm p-6 sm:p-8">
+          <!-- Renderowane dynamicznie przez JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ZAKŁADKA 2: PEŁNE KOMPENDIUM (PDF)                                  -->
+    <!-- =================================================================== -->
+    <section id="tab-compendium" class="hidden animate-fade-up">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Boczny spis treści (desktop) + narzędzia -->
+        <aside class="lg:col-span-3 lg:sticky lg:top-20 space-y-4 no-print">
+          <div class="rounded-2xl bg-white dark:bg-[#14201a] border border-forest-200/70 dark:border-forest-800 p-4 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-forest-800 dark:text-forest-300">Spis treści</h2>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-forest-50 dark:bg-forest-900 text-forest-700 dark:text-forest-300 font-medium">6 sekcji</span>
+            </div>
+
+            <!-- Wyszukiwarka w kompendium -->
+            <div class="relative">
+              <input
+                id="compendiumSearch"
+                type="text"
+                oninput="filterCompendium(this.value)"
+                placeholder="Szukaj (np. Leibniz, asymptota)..."
+                class="w-full pl-8 pr-3 py-2 text-xs rounded-xl bg-paper-50 dark:bg-[#0e1712] border border-forest-200/80 dark:border-forest-800 focus:outline-none focus:ring-2 focus:ring-forest-500/40"
+              />
+              <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+              </svg>
+            </div>
+
+            <nav class="space-y-1 text-sm">
+              <a href="#sec-1" class="block px-3 py-1.5 rounded-lg hover:bg-forest-50 dark:hover:bg-forest-900/50 text-slate-700 dark:text-slate-200 font-medium transition-colors">1. Ciągi liczbowe</a>
+              <a href="#sec-2" class="block px-3 py-1.5 rounded-lg hover:bg-forest-50 dark:hover:bg-forest-900/50 text-slate-700 dark:text-slate-200 font-medium transition-colors">2. Szeregi liczbowe</a>
+              <a href="#sec-3" class="block px-3 py-1.5 rounded-lg hover:bg-forest-50 dark:hover:bg-forest-900/50 text-slate-700 dark:text-slate-200 font-medium transition-colors">3. Granice funkcji</a>
+              <a href="#sec-4" class="block px-3 py-1.5 rounded-lg hover:bg-forest-50 dark:hover:bg-forest-900/50 text-slate-700 dark:text-slate-200 font-medium transition-colors">4. Ciągłość funkcji</a>
+              <a href="#sec-5" class="block px-3 py-1.5 rounded-lg hover:bg-forest-50 dark:hover:bg-forest-900/50 text-slate-700 dark:text-slate-200 font-medium transition-colors">5. Asymptoty wykresu</a>
+              <a href="#sec-6" class="block px-3 py-1.5 rounded-lg hover:bg-forest-50 dark:hover:bg-forest-900/50 text-slate-700 dark:text-slate-200 font-medium transition-colors">6. Szybka ściągawka</a>
+            </nav>
+
+            <div class="pt-3 border-t border-forest-100 dark:border-forest-900 space-y-2">
+              <button onclick="window.print()" class="w-full py-2.5 px-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                </svg>
+                Drukuj / Zapisz jako PDF
+              </button>
+              <button onclick="switchMainTab('tasks')" class="w-full py-2 px-3 rounded-xl bg-forest-50 dark:bg-forest-900/50 text-forest-800 dark:text-forest-200 border border-forest-200 dark:border-forest-800 text-xs font-semibold hover:bg-forest-100 transition-colors">
+                Przejdź do zadań &rarr;
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- ARKUSZ KOMPENDIUM (wierna i ulepszona wersja przesłanego LaTeX-a) -->
+        <article class="lg:col-span-9 pdf-sheet rounded-3xl bg-white dark:bg-[#14201a] border border-forest-200/80 dark:border-forest-800 shadow-sm p-6 sm:p-10 space-y-10">
+          <!-- Nagłówek dokumentu -->
+          <div class="text-center pb-6 border-b-2 border-forest-600 dark:border-forest-500">
+            <div class="inline-block px-3 py-1 rounded-full bg-forest-50 dark:bg-forest-900/70 text-forest-700 dark:text-forest-300 text-xs font-semibold tracking-wide uppercase mb-3">
+              Kompendium Akademickie · Wersja Interaktywna
+            </div>
+            <h1 class="font-serif text-2xl sm:text-4xl font-semibold text-forest-800 dark:text-forest-100 tracking-tight">
+              ANALIZA MATEMATYCZNA 1 — KOMPENDIUM DO KOLOKWIUM II
+            </h1>
+            <p class="mt-2 text-sm sm:text-base text-slate-500 dark:text-slate-400">
+              Ciągi i szeregi liczbowe &middot; Granice funkcji &middot; Ciągłość &middot; Asymptoty
+            </p>
+          </div>
+
+          <!-- ==================== SEKCJA 1: CIĄGI LICZBOWE ==================== -->
+          <div id="sec-1" class="compendium-section space-y-5 scroll-mt-24">
+            <h2 class="font-serif text-2xl font-semibold text-forest-800 dark:text-forest-200 border-b border-forest-200 dark:border-forest-800 pb-2">
+              1. Ciągi liczbowe
+            </h2>
+
+            <div class="space-y-3">
+              <h3 class="text-base font-bold text-forest-700 dark:text-forest-300">1.1 Monotoniczność i ograniczoność ciągu (z definicji)</h3>
+              <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                Ciąg $(a_n)$ badamy pod kątem monotoniczności (dla wszystkich $n \in \mathbb{N}$ lub od pewnego miejsca $n \ge n_0$) oraz ograniczoności ($\exists_{m, M \in \mathbb{R}}\; \forall_n\; m \le a_n \le M$).
+              </p>
+
+              <div class="overflow-x-auto rounded-2xl border border-forest-200/80 dark:border-forest-800 avoid-break">
+                <table class="w-full text-left text-sm border-collapse">
+                  <thead>
+                    <tr class="bg-forest-100 dark:bg-forest-900/80 text-forest-900 dark:text-forest-100">
+                      <th class="p-3.5 font-bold w-1/4">Własność / Metoda</th>
+                      <th class="p-3.5 font-bold w-1/3">Warunek matematyczny</th>
+                      <th class="p-3.5 font-bold">Zastosowanie i wskazówka kolokwialna</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-forest-100 dark:divide-forest-900">
+                    <tr>
+                      <td class="p-3.5 font-semibold">Monotoniczność — metoda różnicy</td>
+                      <td class="p-3.5">$a_{n+1} - a_n > 0$ (rosnący)<br/>$a_{n+1} - a_n < 0$ (malejący)</td>
+                      <td class="p-3.5 text-slate-600 dark:text-slate-300">Uniwersalna; najlepsza dla ułamków wymiernych, sum i różnic. Znak może ustalić się dopiero od pewnego $n_0$.</td>
+                    </tr>
+                    <tr class="bg-forest-50/70 dark:bg-forest-950/40">
+                      <td class="p-3.5 font-semibold">Monotoniczność — metoda ilorazu</td>
+                      <td class="p-3.5">Dla $a_n > 0$: $\frac{a_{n+1}}{a_n} > 1$ (rosnący)<br/>$\frac{a_{n+1}}{a_n} < 1$ (malejący)</td>
+                      <td class="p-3.5 text-slate-600 dark:text-slate-300">Najszybsza dla silni $n!$ i potęg $c^n$ (np. $\frac{(n+2)3^n}{n!}$, $\frac{16^n}{(n!)^2}$). Pamiętaj: $(n+1)! = n!(n+1)$.</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3.5 font-semibold">Ograniczoność z dołu / z góry</td>
+                      <td class="p-3.5">$\forall_n\; a_n \ge m$ (z dołu)<br/>$\forall_n\; a_n \le M$ (z góry)</td>
+                      <td class="p-3.5 text-slate-600 dark:text-slate-300">Gdy $a_n > 0$, ciąg jest ograniczony z dołu przez $0$. Gdy maleje od $n_0$, maksimum to $\max\{a_1, \dots, a_{n_0}\}$.</td>
+                    </tr>
+                    <tr class="bg-forest-50/70 dark:bg-forest-950/40">
+                      <td class="p-3.5 font-semibold">Twierdzenie Weierstrassa</td>
+                      <td class="p-3.5">Monotoniczny + ograniczony $\implies$ zbieżny</td>
+                      <td class="p-3.5 text-slate-600 dark:text-slate-300">Każdy ciąg zbieżny jest ograniczony (odwrotnie nie: $a_n = (-1)^n$ jest ograniczony, ale rozbieżny).</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="space-y-2.5 avoid-break">
+              <h3 class="text-base font-bold text-forest-700 dark:text-forest-300">1.2 Punkty skupienia, granica dolna ($\liminf$) i górna ($\limsup$)</h3>
+              <ul class="space-y-2 text-sm text-slate-700 dark:text-slate-300 list-disc pl-5">
+                <li><strong>Punkt skupienia:</strong> Liczba $g \in \mathbb{R} \cup \{-\infty, +\infty\}$ będąca granicą pewnego podciągu $(a_{n_k})$. Zbiór wszystkich punktów skupienia oznaczamy przez $S$.</li>
+                <li><strong>Granica dolna i górna:</strong> $\liminf_{n\to\infty} a_n = \min S$, &nbsp;&nbsp; $\limsup_{n\to\infty} a_n = \max S$.</li>
+                <li><strong>Związek ze zbieżnością:</strong> $\lim_{n\to\infty} a_n = g \iff \liminf_{n\to\infty} a_n = \limsup_{n\to\infty} a_n = g$.</li>
+                <li><strong>Schemat dla funkcji okresowych</strong> (np. $a_n = \frac{n^2}{1+n^2}\cos\frac{2\pi n}{3}$): Rozbij $n$ na klasy reszt modulo okres (tu $3k, 3k+1, 3k+2$), policz granice podciągów, wypisz zbiór $S$ i odczytaj jego $\min$ oraz $\max$.</li>
+              </ul>
+            </div>
+
+            <div class="space-y-3 avoid-break">
+              <h3 class="text-base font-bold text-forest-700 dark:text-forest-300">1.3 Metody obliczania granic ciągów i granice podstawowe</h3>
+              <div class="overflow-x-auto rounded-2xl border border-forest-200/80 dark:border-forest-800">
+                <table class="w-full text-left text-sm border-collapse">
+                  <thead>
+                    <tr class="bg-forest-100 dark:bg-forest-900/80 text-forest-900 dark:text-forest-100">
+                      <th class="p-3.5 font-bold w-1/4">Metoda / Typ</th>
+                      <th class="p-3.5 font-bold w-2/5">Wzór lub schemat</th>
+                      <th class="p-3.5 font-bold">Krótki opis działania</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-forest-100 dark:divide-forest-900">
+                    <tr>
+                      <td class="p-3.5 font-semibold">Hierarchia wzrostu ($n\to\infty$)</td>
+                      <td class="p-3.5">$\ln n \ll n^k \ll a^n \ll n! \ll n^n$ &nbsp; ($a>1, k>0$)</td>
+                      <td class="p-3.5 text-slate-600 dark:text-slate-300">Dziel licznik i mianownik przez najszybciej rosnący wyraz.</td>
+                    </tr>
+                    <tr class="bg-forest-50/70 dark:bg-forest-950/40">
+                      <td class="p-3.5 font-semibold">Mnożenie przez sprzężenie</td>
+                      <td class="p-3.5">$a - b = \frac{a^2-b^2}{a+b}$, &nbsp; $a - b = \frac{a^3-b^3}{a^2+ab+b^2}$</td>
+                      <td class="p-3.5 text-slate-600 dark:text-slate-300">Usuwa symbol $\infty - \infty$ w wyrażeniach z pierwiastkami (np. $2^n - \sqrt{4^n+2^n}$).</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3.5 font-semibold">Tw. o trzech ciągach</td>
+                      <td class="p-3.5">$b_n \le a_n \le c_n$ oraz $b_n, c_n \to g \implies a_n \to g$</td>
+                      <td class="p-3.5 text-slate-600 dark:text-slate-300">Idealne dla $\sqrt[n]{a_1^n + \dots + a_k^n}$ oraz wyrażeń z $\sin n, \cos n$.</td>
+                    </tr>
+                    <tr class="bg-forest-50/70 dark:bg-forest-950/40">
+                      <td class="p-3.5 font-semibold">Liczba $e$ (symbol $1^\infty$)</td>
+                      <td class="p-3.5">$\lim_{n\to\infty}\left(1+\frac{1}{a_n}\right)^{a_n} = e$ &nbsp; ($|a_n|\to\infty$)<br/>$u_n^{v_n} \to \exp\bigl(\lim (u_n - 1)v_n\bigr)$</td>
+                      <td class="p-3.5 text-slate-600 dark:text-slate-300">Gdy podstawa $u_n \to 1$, a wykładnik $v_n \to \pm\infty$. Zapisz podstawę jako $1 + (u_n - 1)$.</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3.5 font-semibold">Granice podstawowe</td>
+                      <td class="p-3.5">$\sqrt[n]{c} \to 1$ ($c>0$), &nbsp; $\sqrt[n]{n} \to 1$,<br/>$\frac{\sqrt[n]{n!}}{n} \to \frac{1}{e}$, &nbsp; $\frac{a^n}{n!} \to 0$</td>
+                      <td class="p-3.5 text-slate-600 dark:text-slate-300">Wartości używane bezpośrednio bez dodatkowego dowodu.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== SEKCJA 2: SZEREGI LICZBOWE ==================== -->
+          <div id="sec-2" class="compendium-section space-y-5 scroll-mt-24">
+            <h2 class="font-serif text-2xl font-semibold text-forest-800 dark:text-forest-200 border-b border-forest-200 dark:border-forest-800 pb-2">
+              2. Szeregi liczbowe
+            </h2>
+
+            <div class="space-y-3 avoid-break">
+              <h3 class="text-base font-bold text-forest-700 dark:text-forest-300">2.1 Warunek konieczny i szeregi wzorcowe</h3>
+              <ul class="space-y-2 text-sm text-slate-700 dark:text-slate-300 list-disc pl-5">
+                <li><strong>Warunek konieczny zbieżności:</strong> Jeśli $\sum_{n=1}^{\infty} a_n$ jest zbieżny, to $\lim_{n\to\infty} a_n = 0$.</li>
+                <li><span class="text-warn-700 dark:text-orange-400 font-bold">Test rozbieżności:</span> Jeśli $\lim_{n\to\infty} a_n \neq 0$ (lub granica nie istnieje), szereg jest <strong>rozbieżny</strong>. Samo $a_n \to 0$ nie wystarcza!</li>
+                <li><strong>Szereg geometryczny</strong> $\sum_{n=0}^{\infty} a_1 q^n$ ($a_1 \neq 0$): zbieżny $\iff |q| < 1$; wówczas suma wynosi $S = \frac{a_1}{1-q}$.</li>
+                <li><strong>Szereg harmoniczny (Dirichleta)</strong> $\sum_{n=1}^{\infty} \frac{1}{n^\alpha}$: zbieżny $\iff \alpha > 1$; rozbieżny $\iff \alpha \le 1$.</li>
+              </ul>
+            </div>
+
+            <div class="space-y-3 avoid-break">
+              <h3 class="text-base font-bold text-forest-700 dark:text-forest-300">2.2 Kompletna tabela kryteriów zbieżności szeregów</h3>
+              <div class="overflow-x-auto rounded-2xl border border-forest-200/80 dark:border-forest-800">
+                <table class="w-full text-left text-sm border-collapse">
+                  <thead>
+                    <tr class="bg-forest-100 dark:bg-forest-900/80 text-forest-900 dark:text-forest-100">
+                      <th class="p-3.5 font-bold">Kryterium</th>
+                      <th class="p-3.5 font-bold">Założenia</th>
+                      <th class="p-3.5 font-bold">Treść / Wzór</th>
+                      <th class="p-3.5 font-bold">Kiedy stosować?</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-forest-100 dark:divide-forest-900">
+                    <tr>
+                      <td class="p-3.5 font-semibold">Porównawcze</td>
+                      <td class="p-3.5">$0 \le a_n \le b_n$<br/>(od $n_0$)</td>
+                      <td class="p-3.5">$\sum b_n$ zb. $\implies \sum a_n$ zb.<br/>$\sum a_n$ rozb. $\implies \sum b_n$ rozb.</td>
+                      <td class="p-3.5 text-slate-600 dark:text-slate-300">Gdy łatwo oszacować wyraz (np. $\sin x \le x$, $\operatorname{arctg} x \le x$, opuszczanie stałych).</td>
+                    </tr>
+                    <tr class="bg-forest-50/70 dark:bg-forest-950/40">
+                      <td class="p-3.5 font-semibold">Ilorazowe (graniczne)</td>
+                      <td class="p-3.5">$a_n > 0, b_n > 0$,<br/>$K = \lim \frac{a_n}{b_n}$</td>
+                      <td class="p-3.5">Dla $0 < K < +\infty$: oba szeregi są jednocześnie zbieżne lub rozbieżne.</td>
+                      <td class="p-3.5 text-slate-600 dark:text-slate-300">Dla $\sin\frac{1}{c_n}$ (porównaj z $\frac{1}{c_n}$) oraz ilorazów wielomianów i pierwiastków.</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3.5 font-semibold">d'Alemberta</td>
+                      <td class="p-3.5">$a_n > 0$,<br/>$L = \lim \frac{a_{n+1}}{a_n}$</td>
+                      <td class="p-3.5">$L < 1 \implies$ zbieżny<br/>$L > 1 \implies$ rozbieżny<br/>$L = 1 \implies$ nie rozstrzyga</td>
+                      <td class="p-3.5 text-slate-600 dark:text-slate-300">Gdy w wyrazie ogólnym występują silnie ($n!$) i potęgi ($a^n$).</td>
+                    </tr>
+                    <tr class="bg-forest-50/70 dark:bg-forest-950/40">
+                      <td class="p-3.5 font-semibold">Cauchy'ego</td>
+                      <td class="p-3.5">$a_n \ge 0$,<br/>$L = \lim \sqrt[n]{a_n}$</td>
+                      <td class="p-3.5">$L < 1 \implies$ zbieżny<br/>$L > 1 \implies$ rozbieżny<br/>$L = 1 \implies$ nie rozstrzyga</td>
+                      <td class="p-3.5 text-slate-600 dark:text-slate-300">Gdy cały wyraz lub jego główna część jest w potędze $n$ lub $n^2$.</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3.5 font-semibold">Całkowe</td>
+                      <td class="p-3.5">$f \ge 0$, ciągła, nierosnąca</td>
+                      <td class="p-3.5">$\sum_{n=1}^{\infty} f(n)$ zb. $\iff \int_{1}^{+\infty} f(x)\,dx < \infty$</td>
+                      <td class="p-3.5 text-slate-600 dark:text-slate-300">Dla szeregów z logarytmami, np. $\sum \frac{1}{n(\ln n)^\alpha}$.</td>
+                    </tr>
+                    <tr class="bg-forest-50/70 dark:bg-forest-950/40">
+                      <td class="p-3.5 font-bold">Leibniza (naprzemienne)</td>
+                      <td class="p-3.5">$\sum (-1)^n a_n$,<br/>$a_n \ge 0$</td>
+                      <td class="p-3.5">1) $(a_n)$ nierosnący (od $n_0$)<br/>2) $\lim_{n\to\infty} a_n = 0$<br/>$\implies$ szereg jest zbieżny.</td>
+                      <td class="p-3.5 text-slate-600 dark:text-slate-300">Dla szeregów ze znakiem $(-1)^n$, gdy szereg modułów $\sum |a_n|$ jest rozbieżny.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-forest-50/80 dark:bg-forest-950/50 border border-forest-200/70 dark:border-forest-800 text-sm leading-relaxed">
+                <strong>Zbieżność bezwzględna i warunkowa:</strong> Jeśli $\sum |a_n|$ jest zbieżny, to $\sum a_n$ jest <strong>zbieżny bezwzględnie</strong> (a więc zbieżny). Jeśli $\sum a_n$ jest zbieżny (np. z Leibniza), ale $\sum |a_n|$ jest rozbieżny, to $\sum a_n$ jest <strong>zbieżny warunkowo</strong>.
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== SEKCJA 3: GRANICE FUNKCJI ==================== -->
+          <div id="sec-3" class="compendium-section space-y-5 scroll-mt-24">
+            <h2 class="font-serif text-2xl font-semibold text-forest-800 dark:text-forest-200 border-b border-forest-200 dark:border-forest-800 pb-2">
+              3. Granice funkcji (bez reguły de l'Hospitala)
+            </h2>
+            <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              Granica obustronna $\lim_{x \to x_0} f(x) = g$ istnieje wtedy i tylko wtedy, gdy obie granice jednostronne istnieją i są sobie równe: $\lim_{x \to x_0^-} f(x) = \lim_{x \to x_0^+} f(x) = g$.
+            </p>
+
+            <div class="space-y-3 avoid-break">
+              <h3 class="text-base font-bold text-forest-700 dark:text-forest-300">3.1 Tabela granic specjalnych</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Wszystkie wzory działają po podstawieniu dowolnego wyrażenia $u(x) \to 0$ (przy $u(x) \neq 0$):</p>
+              <div class="overflow-x-auto rounded-2xl border border-forest-200/80 dark:border-forest-800">
+                <table class="w-full text-left text-sm border-collapse">
+                  <thead>
+                    <tr class="bg-forest-100 dark:bg-forest-900/80 text-forest-900 dark:text-forest-100">
+                      <th class="p-3.5 font-bold">Granica podstawowa</th>
+                      <th class="p-3.5 font-bold">Wariant uogólniony</th>
+                      <th class="p-3.5 font-bold">Uwaga / zastosowanie</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-forest-100 dark:divide-forest-900">
+                    <tr>
+                      <td class="p-3.5">$\displaystyle \lim_{x \to 0} \frac{\sin x}{x} = 1$</td>
+                      <td class="p-3.5">$\displaystyle \lim_{x \to 0} \frac{\sin(ax)}{bx} = \frac{a}{b}$</td>
+                      <td class="p-3.5 text-slate-600 dark:text-slate-300">Dopisz brakującą stałą $a$ w mianowniku i pomnóż przez $a$.</td>
+                    </tr>
+                    <tr class="bg-forest-50/70 dark:bg-forest-950/40">
+                      <td class="p-3.5">$\displaystyle \lim_{x \to 0} \frac{\operatorname{tg} x}{x} = 1$</td>
+                      <td class="p-3.5">$\displaystyle \lim_{x \to 0} \frac{\arcsin x}{x} = 1, \quad \frac{\operatorname{arctg} x}{x} \to 1$</td>
+                      <td class="p-3.5 text-slate-600 dark:text-slate-300">Dla $x \to 1$ w $\operatorname{tg}(x^2-1)$ podstaw $u = x^2-1 \to 0$.</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3.5">$\displaystyle \lim_{x \to 0} \frac{1 - \cos x}{x^2} = \frac{1}{2}$</td>
+                      <td class="p-3.5">$1 - \cos(ax) \approx \frac{a^2 x^2}{2}$</td>
+                      <td class="p-3.5 text-slate-600 dark:text-slate-300">Wynika ze wzoru $1 - \cos x = 2\sin^2\frac{x}{2}$.</td>
+                    </tr>
+                    <tr class="bg-forest-50/70 dark:bg-forest-950/40">
+                      <td class="p-3.5">$\displaystyle \lim_{x \to 0} \frac{e^x - 1}{x} = 1$</td>
+                      <td class="p-3.5">$\displaystyle \lim_{x \to 0} \frac{a^x - 1}{x} = \ln a$ &nbsp; ($a > 0$)</td>
+                      <td class="p-3.5 text-slate-600 dark:text-slate-300">Podstawowe dla wyrażeń wykładniczych w symbolu $\frac{0}{0}$.</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3.5">$\displaystyle \lim_{x \to 0} \frac{\ln(1+x)}{x} = 1$</td>
+                      <td class="p-3.5">$\displaystyle \lim_{x \to 0} \frac{\log_a(1+x)}{x} = \frac{1}{\ln a}$</td>
+                      <td class="p-3.5 text-slate-600 dark:text-slate-300">Dla $\ln x$ przy $x \to 1$ podstaw $t = x - 1 \to 0$, wtedy $\ln x = \ln(1+t)$.</td>
+                    </tr>
+                    <tr class="bg-forest-50/70 dark:bg-forest-950/40">
+                      <td class="p-3.5">$\displaystyle \lim_{x \to 0} \frac{(1+x)^\alpha - 1}{x} = \alpha$</td>
+                      <td class="p-3.5">$\displaystyle \lim_{x \to 0} (1+x)^{\frac{1}{x}} = e$</td>
+                      <td class="p-3.5 text-slate-600 dark:text-slate-300">Dla $\alpha \in \mathbb{R}$; również $\lim_{x\to\pm\infty}\left(1+\frac{a}{x}\right)^x = e^a$.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="space-y-3 avoid-break">
+              <h3 class="text-base font-bold text-forest-700 dark:text-forest-300">3.2 Kluczowe techniki i najczęstsze pułapki</h3>
+              <div class="overflow-x-auto rounded-2xl border border-forest-200/80 dark:border-forest-800">
+                <table class="w-full text-left text-sm border-collapse">
+                  <thead>
+                    <tr class="bg-forest-100 dark:bg-forest-900/80 text-forest-900 dark:text-forest-100">
+                      <th class="p-3.5 font-bold w-1/3">Sytuacja / Pułapka</th>
+                      <th class="p-3.5 font-bold">Prawidłowy sposób postępowania</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-forest-100 dark:divide-forest-900">
+                    <tr>
+                      <td class="p-3.5 font-semibold">Podstawienie $t = x - x_0$</td>
+                      <td class="p-3.5 text-slate-600 dark:text-slate-300">Gdy $x \to x_0 \neq 0$, a w wyrażeniu jest $\ln x$, $\sin$, $\operatorname{tg}$, podstaw $t = x - x_0 \to 0$, aby móc użyć granic specjalnych w zerze.</td>
+                    </tr>
+                    <tr class="bg-warn-50/60 dark:bg-orange-950/30">
+                      <td class="p-3.5 font-semibold text-warn-700 dark:text-orange-300">Pierwiastek przy $x \to -\infty$</td>
+                      <td class="p-3.5"><strong class="text-warn-700 dark:text-orange-300">Uwaga:</strong> $\sqrt{x^2} = |x| = -x$ dla $x < 0$! Wyłączając $x^2$ spod pierwiastka w $-\infty$, zawsze stawiamy znak minus przed $x$.</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3.5 font-semibold">Wyrażenie $e^{\frac{1}{x}}$ przy $x \to 0$</td>
+                      <td class="p-3.5 text-slate-600 dark:text-slate-300">Granice jednostronne są różne: $\lim_{x\to 0^+} e^{1/x} = +\infty$, natomiast $\lim_{x\to 0^-} e^{1/x} = 0$.</td>
+                    </tr>
+                    <tr class="bg-forest-50/70 dark:bg-forest-950/40">
+                      <td class="p-3.5 font-semibold">Symbol $\frac{0}{0}$ z pierwiastkami</td>
+                      <td class="p-3.5 text-slate-600 dark:text-slate-300">Pomnóż licznik i mianownik przez sprzężenie, rozłóż wielomiany na czynniki i skróć $(x - x_0)$.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== SEKCJA 4: CIĄGŁOŚĆ FUNKCJI ==================== -->
+          <div id="sec-4" class="compendium-section space-y-5 scroll-mt-24">
+            <h2 class="font-serif text-2xl font-semibold text-forest-800 dark:text-forest-200 border-b border-forest-200 dark:border-forest-800 pb-2">
+              4. Ciągłość funkcji
+            </h2>
+            <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              Funkcja $f$ jest <strong>ciągła w punkcie $x_0 \in D_f$</strong>, gdy $\lim_{x\to x_0^-} f(x) = \lim_{x\to x_0^+} f(x) = f(x_0)$. Wszystkie funkcje elementarne są ciągłe w całej swojej dziedzinie.
+            </p>
+
+            <div class="space-y-3 avoid-break">
+              <h3 class="text-base font-bold text-forest-700 dark:text-forest-300">4.1 4-krokowy schemat badania ciągłości funkcji klamrowej z parametrami</h3>
+              <ol class="space-y-2 text-sm text-slate-700 dark:text-slate-300 list-decimal pl-5">
+                <li><strong>Dziedzina:</strong> Określ $D_f$ (mianowniki $\neq 0$, wyrażenia pod pierwiastkami $\ge 0$, argumenty logarytmów $> 0$).</li>
+                <li><strong>Ciągłość na przedziałach otwartych:</strong> Zapisz komentarz, że dla $x < x_0$ oraz $x > x_0$ funkcja jest elementarna, więc jest ciągła w swojej dziedzinie.</li>
+                <li><strong>Badanie punktu sklejenia $x_0$:</strong> Policz osobno $L^- = \lim_{x\to x_0^-} f(x)$, $L^+ = \lim_{x\to x_0^+} f(x)$ oraz wartość $f(x_0)$ (pamiętaj: bez reguły de l'Hospitala!).</li>
+                <li><strong>Wyznaczenie parametrów:</strong> Rozwiąż układ $L^- = L^+ = f(x_0)$ i sprawdź założenia (np. $b \neq 0$).</li>
+              </ol>
+            </div>
+
+            <div class="space-y-3 avoid-break">
+              <h3 class="text-base font-bold text-forest-700 dark:text-forest-300">4.2 Klasyfikacja punktów nieciągłości i twierdzenia</h3>
+              <div class="overflow-x-auto rounded-2xl border border-forest-200/80 dark:border-forest-800">
+                <table class="w-full text-left text-sm border-collapse">
+                  <thead>
+                    <tr class="bg-forest-100 dark:bg-forest-900/80 text-forest-900 dark:text-forest-100">
+                      <th class="p-3.5 font-bold w-1/3">Pojęcie / Twierdzenie</th>
+                      <th class="p-3.5 font-bold">Warunek i znaczenie</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-forest-100 dark:divide-forest-900">
+                    <tr>
+                      <td class="p-3.5 font-semibold">Nieciągłość usuwalna</td>
+                      <td class="p-3.5 text-slate-600 dark:text-slate-300">Istnieje skończona granica $L^- = L^+ = g$, ale $g \neq f(x_0)$ (lub $x_0 \notin D_f$).</td>
+                    </tr>
+                    <tr class="bg-forest-50/70 dark:bg-forest-950/40">
+                      <td class="p-3.5 font-semibold">Nieciągłość skokowa (I rodz.)</td>
+                      <td class="p-3.5 text-slate-600 dark:text-slate-300">Obie granice jednostronne $L^-, L^+$ są skończone, ale $L^- \neq L^+$.</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3.5 font-semibold">Nieciągłość II rodzaju</td>
+                      <td class="p-3.5 text-slate-600 dark:text-slate-300">Przynajmniej jedna z granic jednostronnych to $\pm\infty$ lub w ogóle nie istnieje.</td>
+                    </tr>
+                    <tr class="bg-forest-50/70 dark:bg-forest-950/40">
+                      <td class="p-3.5 font-semibold">Własność Darboux</td>
+                      <td class="p-3.5 text-slate-600 dark:text-slate-300">Jeśli $f$ jest ciągła na $[a,b]$ i $f(a)\cdot f(b) < 0$, to $\exists_{c \in (a,b)}\; f(c) = 0$.</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3.5 font-semibold">Twierdzenie Weierstrassa</td>
+                      <td class="p-3.5 text-slate-600 dark:text-slate-300">Funkcja ciągła na przedziale domkniętym $[a,b]$ jest ograniczona i osiąga na nim swoje $\min$ oraz $\max$.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== SEKCJA 5: ASYMPTOTY ==================== -->
+          <div id="sec-5" class="compendium-section space-y-4 scroll-mt-24 avoid-break">
+            <h2 class="font-serif text-2xl font-semibold text-forest-800 dark:text-forest-200 border-b border-forest-200 dark:border-forest-800 pb-2">
+              5. Asymptoty wykresu funkcji
+            </h2>
+            <p class="text-sm text-slate-700 dark:text-slate-300">
+              Przed wyznaczaniem asymptot <strong>zawsze wyznacz dziedzinę $D_f$</strong>. Granice w $+\infty$ i $-\infty$ badaj <strong>osobno</strong>.
+            </p>
+            <div class="overflow-x-auto rounded-2xl border border-forest-200/80 dark:border-forest-800">
+              <table class="w-full text-left text-sm border-collapse">
+                <thead>
+                  <tr class="bg-forest-100 dark:bg-forest-900/80 text-forest-900 dark:text-forest-100">
+                    <th class="p-3.5 font-bold">Rodzaj</th>
+                    <th class="p-3.5 font-bold">Równanie</th>
+                    <th class="p-3.5 font-bold">Wzór / Warunek istnienia</th>
+                    <th class="p-3.5 font-bold">Ważne uwagi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-forest-100 dark:divide-forest-900">
+                  <tr>
+                    <td class="p-3.5 font-semibold">Pionowa</td>
+                    <td class="p-3.5">$x = x_0$</td>
+                    <td class="p-3.5">$\lim_{x\to x_0^-} f(x) = \pm\infty$ <strong>lub</strong> $\lim_{x\to x_0^+} f(x) = \pm\infty$</td>
+                    <td class="p-3.5 text-slate-600 dark:text-slate-300">Szukamy na krańcach dziedziny i w punktach wyrzuconych z $D_f$.</td>
+                  </tr>
+                  <tr class="bg-forest-50/70 dark:bg-forest-950/40">
+                    <td class="p-3.5 font-semibold">Pozioma</td>
+                    <td class="p-3.5">$y = b$</td>
+                    <td class="p-3.5">$b = \lim_{x\to +\infty} f(x) \in \mathbb{R}$ (lub przy $x \to -\infty$)</td>
+                    <td class="p-3.5 text-slate-600 dark:text-slate-300">Szczególny przypadek ukośnej ($a=0$). Jeśli istnieje w $+\infty$, to nie ma tam ukośnej.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3.5 font-semibold">Ukośna</td>
+                    <td class="p-3.5">$y = ax + b$</td>
+                    <td class="p-3.5">$a = \lim_{x\to\pm\infty} \frac{f(x)}{x} \in \mathbb{R}$,<br/>$b = \lim_{x\to\pm\infty} \bigl(f(x) - ax\bigr) \in \mathbb{R}$</td>
+                    <td class="p-3.5 text-slate-600 dark:text-slate-300">Obie granice $a$ i $b$ muszą być skończone. Dla $a = \pm\infty$ lub $b = \pm\infty$ asymptota nie istnieje.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ==================== SEKCJA 6: SZYBKA ŚCIĄGAWKA ==================== -->
+          <div id="sec-6" class="compendium-section space-y-4 scroll-mt-24 avoid-break">
+            <h2 class="font-serif text-2xl font-semibold text-forest-800 dark:text-forest-200 border-b border-forest-200 dark:border-forest-800 pb-2">
+              6. Szybka ściągawka — dobór metody na kolokwium
+            </h2>
+            <div class="overflow-x-auto rounded-2xl border border-forest-200/80 dark:border-forest-800">
+              <table class="w-full text-left text-sm border-collapse">
+                <thead>
+                  <tr class="bg-forest-100 dark:bg-forest-900/80 text-forest-900 dark:text-forest-100">
+                    <th class="p-3.5 font-bold w-2/5">Co widzisz w zadaniu?</th>
+                    <th class="p-3.5 font-bold">Jaką metodę zastosować?</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-forest-100 dark:divide-forest-900">
+                  <tr>
+                    <td class="p-3.5 font-semibold">Monotoniczność ciągu z $n!$ lub $c^n$</td>
+                    <td class="p-3.5 text-slate-600 dark:text-slate-300">Policz iloraz $\frac{a_{n+1}}{a_n}$ i porównaj z $1$ (sprawdź znak od jakiego $n_0$).</td>
+                  </tr>
+                  <tr class="bg-forest-50/70 dark:bg-forest-950/40">
+                    <td class="p-3.5 font-semibold">Granica ciągu $(u_n)^{v_n}$ typu $1^\infty$</td>
+                    <td class="p-3.5 text-slate-600 dark:text-slate-300">Przekształć do liczby $e$: $\exp\bigl(\lim (u_n - 1)v_n\bigr)$.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3.5 font-semibold">Ciąg z $\cos\frac{2\pi n}{k}$</td>
+                    <td class="p-3.5 text-slate-600 dark:text-slate-300">Podziel $n$ na $k$ podciągów $\implies$ wyznacz punkty skupienia, $\liminf$ i $\limsup$.</td>
+                  </tr>
+                  <tr class="bg-forest-50/70 dark:bg-forest-950/40">
+                    <td class="p-3.5 font-semibold">Szereg z $(-1)^n$</td>
+                    <td class="p-3.5 text-slate-600 dark:text-slate-300">Sprawdź zbieżność bezwzględną $\sum |a_n|$; jeśli rozbieżny — zastosuj kryterium Leibniza.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3.5 font-semibold">Szereg z $\sin\left(\frac{1}{c_n}\right)$</td>
+                    <td class="p-3.5 text-slate-600 dark:text-slate-300">Kryterium ilorazowe z $\frac{1}{c_n}$ (bo $\frac{\sin x}{x} \to 1$) lub porównawcze ($\sin x \le x$).</td>
+                  </tr>
+                  <tr class="bg-forest-50/70 dark:bg-forest-950/40">
+                    <td class="p-3.5 font-semibold">Szereg z potęgą $n$ lub $n^2$</td>
+                    <td class="p-3.5 text-slate-600 dark:text-slate-300">Kryterium Cauchy'ego ($\sqrt[n]{a_n}$); dla silni $n!$ — kryterium d'Alemberta.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3.5 font-semibold">Równanie $1 + q + q^2 + \dots = S$</td>
+                    <td class="p-3.5 text-slate-600 dark:text-slate-300">Wzór na sumę szeregu geometrycznego $\frac{a_1}{1-q} = S$ z koniecznym warunkiem $|q| < 1$.</td>
+                  </tr>
+                  <tr class="bg-forest-50/70 dark:bg-forest-950/40">
+                    <td class="p-3.5 font-semibold">Granica z $\ln x, \operatorname{tg}, \sin$ przy $x \to x_0 \neq 0$</td>
+                    <td class="p-3.5 text-slate-600 dark:text-slate-300">Podstawienie $t = x - x_0 \to 0$ i wykorzystanie granic specjalnych.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3.5 font-semibold">Suma $2 + 4 + \dots + 2n$ w szeregu</td>
+                    <td class="p-3.5 text-slate-600 dark:text-slate-300">Zwiń ze wzoru na sumę ciągu arytmetycznego: $n(n+1)$.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ZAKŁADKA 3: PRZYKŁADOWE ZADANIA KROK PO KROKU                        -->
+    <!-- =================================================================== -->
+    <section id="tab-tasks" class="hidden space-y-6 animate-fade-up">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <h1 class="font-serif text-2xl sm:text-3xl font-semibold text-forest-900 dark:text-forest-100">Przykładowe Zadania Kolokwialne</h1>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Rozwiązuj zadania najpierw na kartce, a następnie odsłaniaj kolejne kroki rozwiązania i wskazówki egzaminacyjne.
+          </p>
+        </div>
+        <div id="taskCategoryFilters" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div id="tasksList" class="grid grid-cols-1 gap-5"></div>
+    </section>
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-8 mt-6 border-t border-forest-200/60 dark:border-forest-900/70 text-center text-xs text-slate-400 no-print">
+    Analiza Matematyczna 1 · Interaktywne Studio Nauki do Kolokwium II · Postęp zapisuje się lokalnie w przeglądarce.
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- LOGIKA APLIKACJI I DANE MATEMATYCZNE                                  -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. DANE: FISZKI 3D (25 kart z pełnego kompendium)
+    // =========================================================================
+    const FLASHCARDS = [
+      {
+        id: 'fc1',
+        category: 'Ciągi',
+        front: 'Badanie monotoniczności ciągu metodą różnicy',
+        back: 'Obliczamy $a_{n+1} - a_n$: jeśli wynik jest $> 0$, ciąg jest rosnący; jeśli $< 0$, jest malejący (dla wszystkich $n$ lub od pewnego $n_0$). Najlepsza dla ułamków wymiernych, sum i różnic.',
+        hint: 'Porównaj różnicę dwóch kolejnych wyrazów z zerem.'
+      },
+      {
+        id: 'fc2',
+        category: 'Ciągi',
+        front: 'Badanie monotoniczności ciągu metodą ilorazu',
+        back: 'Dla $a_n > 0$ badamy $\\frac{a_{n+1}}{a_n}$: jeśli $> 1$, ciąg jest rosnący; jeśli $< 1$, jest malejący. Najszybsza dla silni $n!$ i potęg $c^n$.',
+        hint: 'Pamiętaj o założeniu $a_n > 0$ oraz własności $(n+1)! = n!(n+1)$.'
+      },
+      {
+        id: 'fc3',
+        category: 'Ciągi',
+        front: 'Twierdzenie Weierstrassa o zbieżności ciągów',
+        back: 'Każdy ciąg monotoniczny i ograniczony jest zbieżny. Ponadto każdy ciąg zbieżny jest ograniczony, lecz nie odwrotnie (np. $a_n = (-1)^n$ jest ograniczony, ale rozbieżny).',
+        hint: 'Jakie dwie własności razem gwarantują zbieżność ciągu?'
+      },
+      {
+        id: 'fc4',
+        category: 'Ciągi',
+        front: 'Punkt skupienia ciągu, granica dolna ($\\liminf$) i górna ($\\limsup$)',
+        back: 'Punkt skupienia to granica podciągu $(a_{n_k})$. Dla zbioru punktów skupienia $S$: $\\liminf_{n\\to\\infty} a_n = \\min S$ oraz $\\limsup_{n\\to\\infty} a_n = \\max S$. Ciąg zbiega do $g \\iff \\liminf = \\limsup = g$.',
+        hint: 'Dla ciągów z $\\cos\\frac{2\\pi n}{3}$ podziel $n$ na klasy reszt modulo okres.'
+      },
+      {
+        id: 'fc5',
+        category: 'Ciągi',
+        front: 'Hierarchia wzrostu ciągów przy $n \\to \\infty$',
+        back: '$\\ln n \\ll n^k \\ll a^n \\ll n! \\ll n^n$ (dla $a > 1, k > 0$). Przy granicach ilorazów dzielimy licznik i mianownik przez najszybciej rosnący wyraz.',
+        hint: 'Od najwolniejszego: logarytm, potęga $n$, wykładnicza, silnia, $n^n$.'
+      },
+      {
+        id: 'fc6',
+        category: 'Ciągi',
+        front: 'Twierdzenie o trzech ciągach',
+        back: 'Jeśli $b_n \\le a_n \\le c_n$ (od pewnego $n_0$) oraz $\\lim b_n = \\lim c_n = g$, to $\\lim a_n = g$. Idealne dla $\\sqrt[n]{a_1^n + \\dots + a_k^n}$ oraz wyrażeń z $\\sin n, \\cos n$.',
+        hint: 'Ogranicz ciąg z dołu i z góry ciągami o tej samej granicy.'
+      },
+      {
+        id: 'fc7',
+        category: 'Ciągi',
+        front: 'Granica z liczbą $e$ (symbol nieoznaczony $1^\\infty$)',
+        back: '$\\lim_{n\\to\\infty}\\left(1 + \\frac{1}{a_n}\\right)^{a_n} = e$ dla $|a_n| \\to \\infty$. W ogólności dla $u_n \\to 1$ i $v_n \\to \\pm\\infty$: $u_n^{v_n} \\to \\exp\\bigl(\\lim (u_n - 1)v_n\\bigr)$.',
+        hint: 'Zapisz podstawę $u_n$ w postaci $1 + (u_n - 1)$.'
+      },
+      {
+        id: 'fc8',
+        category: 'Ciągi',
+        front: 'Granice podstawowe ciągów: $\\sqrt[n]{c}$, $\\sqrt[n]{n}$, $\\frac{\\sqrt[n]{n!}}{n}$, $\\frac{a^n}{n!}$',
+        back: 'Przy $n \\to \\infty$: $\\sqrt[n]{c} \\to 1$ ($c>0$), $\\sqrt[n]{n} \\to 1$, $\\frac{\\sqrt[n]{n!}}{n} \\to \\frac{1}{e}$ oraz $\\frac{a^n}{n!} \\to 0$.',
+        hint: 'Dwie pierwsze dążą do $1$, trzecia do odwrotności $e$, czwarta do $0$.'
+      },
+      {
+        id: 'fc9',
+        category: 'Ciągi',
+        front: 'Mnożenie przez sprzężenie dla ciągów (symbol $\\infty - \\infty$)',
+        back: 'Stosujemy wzory $a - b = \\frac{a^2 - b^2}{a + b}$ (pierwiastki kwadratowe) oraz $a - b = \\frac{a^3 - b^3}{a^2 + ab + b^2}$ (pierwiastki sześcienne), np. dla $2^n - \\sqrt{4^n + 2^n}$.',
+        hint: 'Wzory skróconego mnożenia na różnicę kwadratów i sześcianów.'
+      },
+      {
+        id: 'fc10',
+        category: 'Szeregi',
+        front: 'Warunek konieczny zbieżności szeregu i test rozbieżności',
+        back: 'Jeśli $\\sum_{n=1}^{\\infty} a_n$ jest zbieżny, to $\\lim_{n\\to\\infty} a_n = 0$. Jeśli $\\lim a_n \\neq 0$ (lub nie istnieje), szereg jest rozbieżny. Samo $a_n \\to 0$ NIE wystarcza!',
+        hint: 'Zawsze zaczynaj badanie szeregu od sprawdzenia granicy wyrazu ogólnego.'
+      },
+      {
+        id: 'fc11',
+        category: 'Szeregi',
+        front: 'Warunek zbieżności i suma szeregu geometrycznego',
+        back: 'Szereg $\\sum_{n=0}^{\\infty} a_1 q^n$ ($a_1 \\neq 0$) jest zbieżny $\\iff |q| < 1$. Jego suma wynosi wówczas $S = \\frac{a_1}{1 - q}$.',
+        hint: 'Zbieżność zależy wyłącznie od wartości bezwzględnej ilorazu $q$.'
+      },
+      {
+        id: 'fc12',
+        category: 'Szeregi',
+        front: 'Szereg harmoniczny (Dirichleta) $\\sum_{n=1}^{\\infty} \\frac{1}{n^\\alpha}$',
+        back: 'Jest zbieżny $\\iff \\alpha > 1$ oraz rozbieżny $\\iff \\alpha \\le 1$. W szczególności dla $\\alpha = 1$ szereg $\\sum \\frac{1}{n}$ jest rozbieżny.',
+        hint: 'Graniczna wartość wykładnika $\\alpha$ to jedynka.'
+      },
+      {
+        id: 'fc13',
+        category: 'Szeregi',
+        front: 'Kryterium porównawcze zbieżności szeregów',
+        back: 'Dla $0 \\le a_n \\le b_n$ (od $n_0$): jeśli $\\sum b_n$ zb., to $\\sum a_n$ zb.; jeśli $\\sum a_n$ rozb., to $\\sum b_n$ rozb. Przydatne szacowania: $\\sin x \\le x$, $\\operatorname{arctg} x \\le x$.',
+        hint: 'Większy zbieżny pociąga mniejszy; mniejszy rozbieżny pociąga większy.'
+      },
+      {
+        id: 'fc14',
+        category: 'Szeregi',
+        front: 'Kryterium ilorazowe (graniczne) zbieżności szeregów',
+        back: 'Dla $a_n > 0, b_n > 0$ liczymy $K = \\lim_{n\\to\\infty} \\frac{a_n}{b_n}$. Jeśli $0 < K < +\\infty$, oba szeregi są jednocześnie zbieżne albo rozbieżne. Świetne dla $\\sin\\frac{1}{c_n}$.',
+        hint: 'Granica ilorazu musi być dodatnia i skończona.'
+      },
+      {
+        id: 'fc15',
+        category: 'Szeregi',
+        front: "Kryterium d'Alemberta",
+        back: 'Dla $a_n > 0$ liczymy $L = \\lim \\frac{a_{n+1}}{a_n}$. $L < 1 \\implies$ zbieżny, $L > 1 \\implies$ rozbieżny, $L = 1 \\implies$ nie rozstrzyga. Najlepsze dla silni $n!$ i potęg $a^n$.',
+        hint: 'Iloraz kolejnych wyrazów szeregu porównany z $1$.'
+      },
+      {
+        id: 'fc16',
+        category: 'Szeregi',
+        front: "Kryterium Cauchy'ego",
+        back: 'Dla $a_n \\ge 0$ liczymy $L = \\lim \\sqrt[n]{a_n}$. $L < 1 \\implies$ zbieżny, $L > 1 \\implies$ rozbieżny, $L = 1 \\implies$ nie rozstrzyga. Idealne dla potęg $n$ lub $n^2$.',
+        hint: 'Pierwiastek $n$-tego stopnia z wyrazu ogólnego.'
+      },
+      {
+        id: 'fc17',
+        category: 'Szeregi',
+        front: 'Kryterium całkowe zbieżności szeregów',
+        back: 'Jeśli $f \\ge 0$ jest ciągła i nierosnąca na $[1, +\\infty)$, to $\\sum_{n=1}^{\\infty} f(n)$ jest zbieżny $\\iff \\int_{1}^{+\\infty} f(x)\\,dx < \\infty$. Świetne dla $\\sum \\frac{1}{n(\\ln n)^\\alpha}$.',
+        hint: 'Zamiana sumy na całkę niewłaściwą dla szeregów z logarytmami.'
+      },
+      {
+        id: 'fc18',
+        category: 'Szeregi',
+        front: 'Kryterium Leibniza i zbieżność bezwzględna / warunkowa',
+        back: 'Szereg $\\sum (-1)^n a_n$ ($a_n \\ge 0$) jest zbieżny, jeśli $(a_n)$ jest nierosnący od $n_0$ i $a_n \\to 0$. Jeśli $\\sum |a_n|$ zb. — zbieżność bezwzględna; jeśli rozb., a $\\sum a_n$ zb. — warunkowa.',
+        hint: 'Dwa warunki: monotoniczność nierosnąca i granica równa $0$.'
+      },
+      {
+        id: 'fc19',
+        category: 'Granice',
+        front: 'Granice specjalne funkcji trygonometrycznych i cyklometrycznych w zerze',
+        back: 'Przy $x \\to 0$: $\\frac{\\sin x}{x} \\to 1$, $\\frac{\\operatorname{tg} x}{x} \\to 1$, $\\frac{\\arcsin x}{x} \\to 1$, $\\frac{\\operatorname{arctg} x}{x} \\to 1$ oraz $\\frac{1 - \\cos x}{x^2} \\to \\frac{1}{2}$.',
+        hint: 'Pamiętaj o $\\frac{1}{2}$ przy $1 - \\cos x$ oraz uogólnieniu $\\frac{\\sin(ax)}{bx} \\to \\frac{a}{b}$.'
+      },
+      {
+        id: 'fc20',
+        category: 'Granice',
+        front: 'Granice specjalne wykładnicze, logarytmiczne i potęgowe w zerze',
+        back: 'Przy $x \\to 0$: $\\frac{e^x - 1}{x} \\to 1$, $\\frac{a^x - 1}{x} \\to \\ln a$, $\\frac{\\ln(1+x)}{x} \\to 1$, $\\frac{\\log_a(1+x)}{x} \\to \\frac{1}{\\ln a}$, $\\frac{(1+x)^\\alpha - 1}{x} \\to \\alpha$, $(1+x)^{1/x} \\to e$.',
+        hint: 'Dla $x \\to x_0 \\neq 0$ użyj podstawienia $t = x - x_0 \\to 0$.'
+      },
+      {
+        id: 'fc21',
+        category: 'Granice',
+        front: 'Pułapki: $\\sqrt{x^2}$ przy $x \\to -\\infty$ oraz $e^{1/x}$ przy $x \\to 0$',
+        back: 'Dla $x < 0$: $\\sqrt{x^2} = |x| = -x$ (wyłączając $x^2$ w $-\\infty$, stawiamy minus!). Dla $e^{1/x}$: $\\lim_{x\\to 0^+} e^{1/x} = +\\infty$, a $\\lim_{x\\to 0^-} e^{1/x} = 0$.',
+        hint: 'Uważaj na wartość bezwzględną i granice jednostronne.'
+      },
+      {
+        id: 'fc22',
+        category: 'Ciągłość',
+        front: 'Definicja ciągłości i 4-krokowy schemat dla funkcji klamrowej',
+        back: 'Ciągłość w $x_0 \\in D_f$: $L^- = L^+ = f(x_0)$. Schemat: 1) Dziedzina $D_f$, 2) Ciągłość na przedziałach otwartych (elementarna), 3) Policz $L^-, L^+, f(x_0)$, 4) Rozwiąż układ i sprawdź założenia.',
+        hint: 'Nie zapomnij o komentarzu o funkcjach elementarnych i sprawdzeniu dziedziny.'
+      },
+      {
+        id: 'fc23',
+        category: 'Ciągłość',
+        front: 'Klasyfikacja punktów nieciągłości funkcji',
+        back: '1) Usuwalna: $L^- = L^+ = g \\in \\mathbb{R}$, ale $g \\neq f(x_0)$ (lub $x_0 \\notin D_f$). 2) Skokowa (I rodz.): $L^-, L^+ \\in \\mathbb{R}$, ale $L^- \\neq L^+$. 3) II rodzaju: co najmniej jedna granica to $\\pm\\infty$ lub nie istnieje.',
+        hint: 'Sprawdź czy granice jednostronne istnieją, są skończone i równe.'
+      },
+      {
+        id: 'fc24',
+        category: 'Ciągłość',
+        front: 'Własność Darboux i twierdzenie Weierstrassa dla funkcji ciągłych',
+        back: 'Darboux: jeśli $f$ ciągła na $[a,b]$ i $f(a)f(b) < 0$, to $\\exists_{c\\in(a,b)}\\; f(c) = 0$. Weierstrass: funkcja ciągła na $[a,b]$ jest ograniczona i osiąga tam swoje $\\min$ i $\\max$.',
+        hint: 'Pierwsze daje miejsce zerowe, drugie — ekstrema globalne na $[a, b]$.'
+      },
+      {
+        id: 'fc25',
+        category: 'Asymptoty',
+        front: 'Wzory na asymptoty: pionową, poziomą i ukośną',
+        back: 'Pionowa $x=x_0$: $L^- = \\pm\\infty$ lub $L^+ = \\pm\\infty$. Pozioma $y=b$: $b = \\lim_{x\\to\\pm\\infty} f(x) \\in \\mathbb{R}$. Ukośna $y=ax+b$: $a = \\lim \\frac{f(x)}{x} \\in \\mathbb{R}$ i $b = \\lim(f(x) - ax) \\in \\mathbb{R}$.',
+        hint: 'Zawsze najpierw wyznacz $D_f$, a $+\\infty$ i $-\\infty$ licz osobno!'
+      }
+    ];
+
+    // =========================================================================
+    // 2. DANE: DOBÓR METODY (12 zadań triage)
+    // =========================================================================
+    const TRIAGE_QUESTIONS = [
+      {
+        topic: 'Ciągi · Monotoniczność',
+        prompt: 'Jak najszybciej zbadać monotoniczność tego ciągu o wyrazach dodatnich?',
+        formula: '$$a_n = \\frac{(n+2)\\cdot 3^n}{n!}$$',
+        options: [
+          'Metoda ilorazu $\\frac{a_{n+1}}{a_n}$ i porównanie z $1$',
+          'Metoda różnicy $a_{n+1} - a_n$ i porównanie z $0$',
+          'Twierdzenie o trzech ciągach',
+          'Mnożenie przez sprzężenie'
+        ],
+        correct: 0,
+        explanation: 'Gdy w ciągu występują silnie ($n!$) i potęgi ($3^n$), metoda ilorazu błyskawicznie skraca czynniki dzięki $(n+1)! = n!(n+1)$.'
+      },
+      {
+        topic: 'Ciągi · Granica',
+        prompt: 'Który schemat pozwoli najsprawniej obliczyć tę granicę?',
+        formula: '$$\\lim_{n\\to\\infty} \\left(\\frac{n+4}{n-1}\\right)^{2n+3}$$',
+        options: [
+          'Przekształcenie do liczby $e$: $\\exp\\bigl(\\lim(u_n - 1)v_n\\bigr)$',
+          'Twierdzenie o trzech ciągach',
+          'Mnożenie przez sprzężenie',
+          'Podział na podciągi parzyste i nieparzyste'
+        ],
+        correct: 0,
+        explanation: 'Podstawa dąży do $1$, a wykładnik do $+\\infty$ — to klasyczny symbol nieoznaczony $1^\\infty$, który sprowadzamy do liczby $e$.'
+      },
+      {
+        topic: 'Ciągi · Punkty skupienia',
+        prompt: 'Co należy zrobić, aby wyznaczyć $\\liminf$ i $\\limsup$ tego ciągu?',
+        formula: '$$a_n = \\frac{n^2}{1+n^2}\\cos\\frac{2\\pi n}{3}$$',
+        options: [
+          'Podzielić $n$ na 3 podciągi: $3k, 3k+1, 3k+2$',
+          'Zastosować kryterium Leibniza',
+          'Pomnożyć licznik i mianownik przez sprzężenie',
+          'Skorzystać z granicy specjalnej $\\frac{1-\\cos x}{x^2}$'
+        ],
+        correct: 0,
+        explanation: 'Wyrażenie $\\cos\\frac{2\\pi n}{3}$ jest okresowe z okresem $3$. Liczymy granice 3 podciągów, wypisujemy zbiór $S$ i bierzemy $\\min S$ oraz $\\max S$.'
+      },
+      {
+        topic: 'Szeregi · Kryteria',
+        prompt: 'Które kryterium zbieżności zadziała tu najszybciej?',
+        formula: '$$\\sum_{n=1}^{\\infty} \\left(\\frac{2n+1}{3n+5}\\right)^{n^2}$$',
+        options: [
+          "Kryterium Cauchy'ego ($\\lim \\sqrt[n]{a_n}$)",
+          "Kryterium d'Alemberta ($\\lim \\frac{a_{n+1}}{a_n}$)",
+          'Kryterium całkowe',
+          'Kryterium Leibniza'
+        ],
+        correct: 0,
+        explanation: 'Gdy cały wyraz ogólny jest podniesiony do potęgi $n$ lub $n^2$, pierwiastek $n$-tego stopnia w kryterium Cauchy\'ego natychmiast upraszcza wykładnik.'
+      },
+      {
+        topic: 'Szeregi · Naprzemienne',
+        prompt: 'Jaki jest prawidłowy plan badania zbieżności tego szeregu?',
+        formula: '$$\\sum_{n=1}^{\\infty} (-1)^n \\frac{1}{\\sqrt{n+2}}$$',
+        options: [
+          'Sprawdzić $\\sum |a_n|$ (rozbieżny), potem kryterium Leibniza (zbieżność warunkowa)',
+          "Zastosować bezpośrednio kryterium d'Alemberta",
+          'Zastosować wzór na sumę szeregu geometrycznego',
+          'Stwierdzić rozbieżność z warunku koniecznego'
+        ],
+        correct: 0,
+        explanation: 'Szereg modułów $\\sum \\frac{1}{\\sqrt{n+2}}$ jest rozbieżny (jak harmoniczny z $\\alpha = \\frac{1}{2} \\le 1$), ale z Leibniza szereg jest zbieżny — czyli zbieżny warunkowo.'
+      },
+      {
+        topic: 'Szeregi · Trygonometria',
+        prompt: 'Jak najlepiej rozstrzygnąć zbieżność tego szeregu?',
+        formula: '$$\\sum_{n=1}^{\\infty} \\sin\\left(\\frac{1}{n^2 + 1}\\right)$$',
+        options: [
+          'Kryterium ilorazowe z $b_n = \\frac{1}{n^2}$ lub porównawcze ($\\sin x \\le x$)',
+          "Kryterium d'Alemberta",
+          'Kryterium całkowe przez części',
+          'Kryterium Leibniza'
+        ],
+        correct: 0,
+        explanation: 'Dla argumentów dążących do $0$ mamy $\\sin\\frac{1}{c_n} \\approx \\frac{1}{c_n}$, a ponadto dla $x>0$ zachodzi $\\sin x \\le x$. Szereg $\\sum \\frac{1}{n^2}$ jest zbieżny.'
+      },
+      {
+        topic: 'Szeregi · Logarytmy',
+        prompt: 'Które kryterium jest stworzone dla szeregów tej postaci?',
+        formula: '$$\\sum_{n=2}^{\\infty} \\frac{1}{n (\\ln n)^2}$$',
+        options: [
+          'Kryterium całkowe ($\\int_2^{+\\infty} \\frac{dx}{x(\\ln x)^2}$)',
+          "Kryterium d'Alemberta",
+          "Kryterium Cauchy'ego",
+          'Szereg geometryczny'
+        ],
+        correct: 0,
+        explanation: 'Kryteria d\'Alemberta i Cauchy\'ego dają tu $L=1$ (nie rozstrzygają). Kryterium całkowe z podstawieniem $t = \\ln x$ daje natychmiastowy wynik.'
+      },
+      {
+        topic: 'Granice funkcji',
+        prompt: 'Jak policzyć tę granicę BEZ reguły de l\'Hospitala?',
+        formula: '$$\\lim_{x\\to 1} \\frac{\\ln x}{\\operatorname{tg}(x^2 - 1)}$$',
+        options: [
+          'Podstawienie $t = x - 1 \\to 0$ i granice specjalne w zerze',
+          'Podzielenie licznika i mianownika przez $x^2$',
+          'Mnożenie przez sprzężenie $\\ln x + 1$',
+          'Badanie granic w $+\\infty$ i $-\\infty$'
+        ],
+        correct: 0,
+        explanation: 'Ponieważ $x \\to 1 \\neq 0$, podstawiamy $t = x - 1 \\to 0$. Wtedy $\\ln x = \\ln(1+t)$ oraz $x^2 - 1 = t(t+2) \\to 0$, co pozwala użyć granic specjalnych.'
+      },
+      {
+        topic: 'Ciągi · Pierwiastki',
+        prompt: 'Jak usunąć symbol nieoznaczony $\\infty - \\infty$ w tej granicy?',
+        formula: '$$\\lim_{n\\to\\infty} \\left(2^n - \\sqrt{4^n + 2^n}\\right)$$',
+        options: [
+          'Pomnożyć przez sprzężenie $\\frac{2^n + \\sqrt{4^n + 2^n}}{2^n + \\sqrt{4^n + 2^n}}$',
+          'Skorzystać ze wzoru na liczbę $e$',
+          'Zastosować kryterium Cauchy\'ego',
+          'Wyłączyć $\\ln n$ przed nawias'
+        ],
+        correct: 0,
+        explanation: 'Sprzężenie zamienia różnicę w ułamek $\\frac{-2^n}{2^n + \\sqrt{4^n + 2^n}}$, skąd po podzieleniu przez $2^n$ od razu otrzymujemy $-\\frac{1}{2}$.'
+      },
+      {
+        topic: 'Szeregi · Równanie',
+        prompt: 'Jak rozwiązać równanie z nieskończoną sumą?',
+        formula: '$$1 + 2x + 4x^2 + 8x^3 + \\dots = \\frac{3}{2}$$',
+        options: [
+          'Wzór $S = \\frac{a_1}{1-q}$ z OBOWIĄZKOWYM warunkiem $|2x| < 1$',
+          'Zwinąć jako sumę ciągu arytmetycznego',
+          'Zastosować kryterium porównawcze',
+          'Zróżniczkować obie strony równania'
+        ],
+        correct: 0,
+        explanation: 'To szereg geometryczny o $a_1 = 1$ i $q = 2x$. Rozwiązujemy $\\frac{1}{1-2x} = \\frac{3}{2}$ i koniecznie weryfikujemy, czy rozwiązanie spełnia $|2x| < 1$!'
+      },
+      {
+        topic: 'Granice funkcji · Pułapka',
+        prompt: 'Na co musisz uważać, licząc granicę tej funkcji?',
+        formula: '$$\\lim_{x\\to -\\infty} \\frac{\\sqrt{9x^2 - 2x} + x}{2x + 5}$$',
+        options: [
+          'Wyłączając $x^2$ spod pierwiastka przy $x \\to -\\infty$, otrzymujemy $|x| = -x$',
+          'Pierwiastek z $9x^2$ to zawsze $3x$',
+          'Należy podstawić $t = x + 5$',
+          'Funkcja nie jest określona dla $x < 0$'
+        ],
+        correct: 0,
+        explanation: 'Dla $x < 0$ zachodzi $\\sqrt{x^2} = |x| = -x$, więc $\\sqrt{9x^2 - 2x} = -x\\sqrt{9 - \\frac{2}{x}}$. Zapomnienie o minusie daje błędny wynik $2$ zamiast $-1$!'
+      },
+      {
+        topic: 'Ciągi · Trzy ciągi',
+        prompt: 'Jaką metodą najszybciej policzysz tę granicę?',
+        formula: '$$\\lim_{n\\to\\infty} \\sqrt[n]{3^n + 5^n + 7^n}$$',
+        options: [
+          'Twierdzenie o trzech ciągach (szacowanie przez $\\sqrt[n]{7^n}$ i $\\sqrt[n]{3\\cdot 7^n}$)',
+          'Mnożenie przez sprzężenie',
+          'Podział na podciągi modulo $3$',
+          'Kryterium całkowe'
+        ],
+        correct: 0,
+        explanation: 'Ograniczamy: $7 = \\sqrt[n]{7^n} \\le \\sqrt[n]{3^n + 5^n + 7^n} \\le \\sqrt[n]{3 \\cdot 7^n} = 7\\sqrt[n]{3} \\to 7$. Z tw. o trzech ciągach granica wynosi $7$.'
+      }
+    ];
+
+    // =========================================================================
+    // 3. DANE: WYKRYWACZ PUŁAPEK (16 twierdzeń Prawda/Fałsz)
+    // =========================================================================
+    const TRAP_QUESTIONS = [
+      {
+        category: 'Szeregi · Warunek konieczny',
+        statement: 'Jeśli $\\lim_{n\\to\\infty} a_n = 0$, to szereg $\\sum_{n=1}^{\\infty} a_n$ jest na pewno zbieżny.',
+        isTrue: false,
+        explanation: 'FAŁSZ! To jedna z największych pułapek. $a_n \\to 0$ jest tylko warunkiem KONIECZNYM, nie wystarczającym. Kontrprzykład: szereg harmoniczny $\\sum \\frac{1}{n}$ ma $a_n \\to 0$, ale jest rozbieżny.'
+      },
+      {
+        category: 'Granice funkcji · Pierwiastki',
+        statement: 'Przy obliczaniu granicy w $x \\to -\\infty$ zachodzi równość $\\sqrt{x^2} = -x$.',
+        isTrue: true,
+        explanation: 'PRAWDA! Z definicji $\\sqrt{x^2} = |x|$, a dla ujemnych argumentów ($x < 0$) wartość bezwzględna $|x| = -x$.'
+      },
+      {
+        category: 'Szeregi · d\'Alembert',
+        statement: 'Jeśli w kryterium d\'Alemberta wyjdzie $L = \\lim \\frac{a_{n+1}}{a_n} = 1$, to szereg jest rozbieżny.',
+        isTrue: false,
+        explanation: 'FAŁSZ! Dla $L = 1$ kryterium d\'Alemberta (ani Cauchy\'ego) NIE ROZSTRZYGA — np. zarówno rozbieżne $\\sum \\frac{1}{n}$, jak i zbieżne $\\sum \\frac{1}{n^2}$ dają $L = 1$.'
+      },
+      {
+        category: 'Granice funkcji · Jednostronne',
+        statement: 'Granice jednostronne funkcji $e^{1/x}$ w zerze wynoszą: $\\lim_{x\\to 0^+} e^{1/x} = +\\infty$ oraz $\\lim_{x\\to 0^-} e^{1/x} = 0$.',
+        isTrue: true,
+        explanation: 'PRAWDA! Gdy $x \\to 0^+$, to $\\frac{1}{x} \\to +\\infty$, więc $e^{1/x} \\to +\\infty$. Gdy $x \\to 0^-$, to $\\frac{1}{x} \\to -\\infty$, więc $e^{1/x} \\to 0$.'
+      },
+      {
+        category: 'Ciągi · Weierstrass',
+        statement: 'Każdy ciąg ograniczony jest zbieżny.',
+        isTrue: false,
+        explanation: 'FAŁSZ! Implikacja działa odwrotnie: każdy ciąg zbieżny jest ograniczony. Ciąg $a_n = (-1)^n$ jest ograniczony ($[-1, 1]$), ale rozbieżny. Do zbieżności z tw. Weierstrassa potrzeba też monotoniczności.'
+      },
+      {
+        category: 'Asymptoty · Pozioma vs Ukośna',
+        statement: 'Jeśli funkcja ma asymptotę poziomą w $+\\infty$, to w $+\\infty$ nie może mieć asymptoty ukośnej o $a \\neq 0$.',
+        isTrue: true,
+        explanation: 'PRAWDA! Asymptota pozioma to szczególny przypadek ukośnej dla $a = 0$. W $+\\infty$ funkcja może mieć co najwyżej jedną asymptotę (poziomą lub ukośną).'
+      },
+      {
+        category: 'Szeregi · Harmoniczny',
+        statement: 'Szereg Dirichleta $\\sum_{n=1}^{\\infty} \\frac{1}{n^\\alpha}$ jest zbieżny dla $\\alpha \\ge 1$.',
+        isTrue: false,
+        explanation: 'FAŁSZ! Nierówność musi być ostra: zbieżny jest wyłącznie dla $\\alpha > 1$. Dla $\\alpha = 1$ mamy rozbieżny szereg harmoniczny $\\sum \\frac{1}{n}$.'
+      },
+      {
+        category: 'Ciągłość · Nieciągłości',
+        statement: 'Nieciągłość skokowa (I rodzaju) występuje wtedy, gdy jedna z granic jednostronnych wynosi $+\\infty$.',
+        isTrue: false,
+        explanation: 'FAŁSZ! Gdy co najmniej jedna granica jednostronna to $\\pm\\infty$ lub nie istnieje, mamy nieciągłość II rodzaju. Przy skokowej obie granice $L^-, L^+$ są SKOŃCZONE i różne.'
+      },
+      {
+        category: 'Szeregi · Bezwzględna zbieżność',
+        statement: 'Jeśli szereg $\\sum |a_n|$ jest zbieżny, to szereg $\\sum a_n$ również jest zbieżny.',
+        isTrue: true,
+        explanation: 'PRAWDA! Zbieżność bezwzględna zawsze pociąga za sobą zwykłą zbieżność szeregu (w drugą stronę implikacja nie zachodzi — wtedy mamy zbieżność warunkową).'
+      },
+      {
+        category: 'Granice specjalne',
+        statement: 'Zachodzi wzór $\\lim_{x\\to 0} \\frac{1 - \\cos x}{x^2} = 1$.',
+        isTrue: false,
+        explanation: 'FAŁSZ! Wartość tej granicy specjalnej to $\\frac{1}{2}$ (bo $1 - \\cos x = 2\\sin^2\\frac{x}{2} \\approx 2\\cdot \\frac{x^2}{4} = \\frac{x^2}{2}$).'
+      },
+      {
+        category: 'Ciągi · liminf i limsup',
+        statement: 'Ciąg $(a_n)$ jest zbieżny do $g$ wtedy i tylko wtedy, gdy $\\liminf_{n\\to\\infty} a_n = \\limsup_{n\\to\\infty} a_n = g$.',
+        isTrue: true,
+        explanation: 'PRAWDA! Równość granicy dolnej i górnej oznacza, że zbiór punktów skupienia jest jednoelementowy $S = \\{g\\}$, co jest równoważne zbieżności ciągu do $g$.'
+      },
+      {
+        category: 'Szeregi · Geometryczny',
+        statement: 'Szereg geometryczny $\\sum_{n=0}^{\\infty} a_1 q^n$ ($a_1 \\neq 0$) jest zbieżny wtedy i tylko wtedy, gdy $|q| \\le 1$.',
+        isTrue: false,
+        explanation: 'FAŁSZ! Warunkiem zbieżności jest ostra nierówność $|q| < 1$. Dla $q = 1$ lub $q = -1$ nie jest spełniony nawet warunek konieczny ($a_1 q^n \\not\\to 0$).'
+      },
+      {
+        category: 'Ciągi · Granice podstawowe',
+        statement: 'Granica podstawowa $\\lim_{n\\to\\infty} \\frac{\\sqrt[n]{n!}}{n}$ wynosi $e$.',
+        isTrue: false,
+        explanation: 'FAŁSZ! Ta granica wynosi $\\frac{1}{e}$, a nie $e$. Natomiast odwrotność $\\frac{n}{\\sqrt[n]{n!}} \\to e$.'
+      },
+      {
+        category: 'Granice specjalne · Logarytmy',
+        statement: 'Dla $a > 0$ ($a \\neq 1$) zachodzi $\\lim_{x\\to 0} \\frac{a^x - 1}{x} = \\ln a$, natomiast $\\lim_{x\\to 0} \\frac{\\log_a(1+x)}{x} = \\frac{1}{\\ln a}$.',
+        isTrue: true,
+        explanation: 'PRAWDA! Warto pamiętać oba wzory w parze: w funkcji wykładniczej mnożymy przez $\\ln a$, w logarytmicznej dzielimy przez $\\ln a$.'
+      },
+      {
+        category: 'Ciągłość · Usuwalna',
+        statement: 'Jeśli istnieje skończona granica $L^- = L^+ = g$, ale $g \\neq f(x_0)$, to w punkcie $x_0$ funkcja ma nieciągłość usuwalną.',
+        isTrue: true,
+        explanation: 'PRAWDA! Wystarczy „poprawić” pojedynczą wartość $f(x_0)$ na $g$, aby funkcja stała się w tym punkcie ciągła — stąd nazwa nieciągłość usuwalna.'
+      },
+      {
+        category: 'Asymptoty · Badanie',
+        statement: 'Jeśli funkcja ma asymptotę poziomą $y = 2$ przy $x \\to +\\infty$, to na pewno ma tę samą asymptotę przy $x \\to -\\infty$.',
+        isTrue: false,
+        explanation: 'FAŁSZ! Granice w $+\\infty$ i $-\\infty$ trzeba ZAWSZE badać osobno! Przykład: $f(x) = \\operatorname{arctg} x$ ma $y = \\frac{\\pi}{2}$ w $+\\infty$ i $y = -\\frac{\\pi}{2}$ w $-\\infty$.'
+      }
+    ];
+
+    // =========================================================================
+    // 4. DANE: ŁĄCZENIE PAR (3 zestawy po 6 par)
+    // =========================================================================
+    const MATCH_DECKS = [
+      {
+        name: 'Granice specjalne',
+        pairs: [
+          { left: '$\\lim_{x\\to 0} \\frac{1 - \\cos x}{x^2}$', right: '$\\frac{1}{2}$' },
+          { left: '$\\lim_{x\\to 0} \\frac{a^x - 1}{x}$ ($a>0$)', right: '$\\ln a$' },
+          { left: '$\\lim_{x\\to 0} \\frac{\\log_a(1+x)}{x}$', right: '$\\frac{1}{\\ln a}$' },
+          { left: '$\\lim_{x\\to 0} \\frac{(1+x)^\\alpha - 1}{x}$', right: '$\\alpha$' },
+          { left: '$\\lim_{n\\to\\infty} \\frac{\\sqrt[n]{n!}}{n}$', right: '$\\frac{1}{e}$' },
+          { left: '$\\lim_{x\\to 0} \\frac{\\sin(ax)}{bx}$', right: '$\\frac{a}{b}$' }
+        ]
+      },
+      {
+        name: 'Kryteria szeregów',
+        pairs: [
+          { left: 'Silnie $n!$ i potęgi $a^n$', right: "Kryterium d'Alemberta" },
+          { left: 'Cały wyraz w potędze $n$ lub $n^2$', right: "Kryterium Cauchy'ego" },
+          { left: 'Szereg $\\sum \\frac{1}{n(\\ln n)^\\alpha}$', right: 'Kryterium całkowe' },
+          { left: 'Szereg $\\sum (-1)^n a_n$ ($a_n \\searrow 0$)', right: 'Kryterium Leibniza' },
+          { left: 'Szereg $\\sum \\sin\\left(\\frac{1}{c_n}\\right)$', right: 'Kryterium ilorazowe z $\\frac{1}{c_n}$' },
+          { left: '$\\lim_{n\\to\\infty} a_n \\neq 0$', right: 'Rozbieżny (test rozbieżności)' }
+        ]
+      },
+      {
+        name: 'Ciągłość i Asymptoty',
+        pairs: [
+          { left: '$L^- = L^+ = g \\in \\mathbb{R}$, ale $g \\neq f(x_0)$', right: 'Nieciągłość usuwalna' },
+          { left: '$L^-, L^+ \\in \\mathbb{R}$, ale $L^- \\neq L^+$', right: 'Nieciągłość skokowa (I rodz.)' },
+          { left: '$f$ ciągła na $[a,b]$ i $f(a)f(b) < 0$', right: 'Własność Darboux ($\\exists c: f(c)=0$)' },
+          { left: '$\\lim_{x\\to x_0^-} f(x) = \\pm\\infty$ lub $L^+ = \\pm\\infty$', right: 'Asymptota pionowa $x = x_0$' },
+          { left: '$a = \\lim \\frac{f(x)}{x},\\; b = \\lim(f(x)-ax)$', right: 'Asymptota ukośna $y = ax + b$' },
+          { left: 'Ciąg monotoniczny i ograniczony', right: 'Zbieżny (tw. Weierstrassa)' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 5. DANE: SYMULATOR KOLOKWIUM (10 pytań obliczeniowo-teoretycznych)
+    // =========================================================================
+    const EXAM_BANK = [
+      {
+        topic: 'Ciągi · Liczba e',
+        question: 'Oblicz granicę ciągu $\\lim_{n\\to\\infty} \\left(1 + \\frac{3}{n}\\right)^{2n}$:',
+        options: ['$e^6$', '$e^3$', '$e^{2/3}$', '$1$'],
+        correct: 0,
+        explanation: 'Z wzoru $u_n^{v_n} \\to \\exp(\\lim (u_n - 1)v_n)$: $(u_n - 1)v_n = \\frac{3}{n} \\cdot 2n = 6$, więc granica wynosi $e^6$.'
+      },
+      {
+        topic: 'Ciągi · Punkty skupienia',
+        question: 'Dla ciągu $a_n = (-1)^n \\cdot \\frac{2n+1}{n}$ granica dolna i górna wynoszą:',
+        options: ['$\\liminf = -2,\\; \\limsup = 2$', '$\\liminf = -1,\\; \\limsup = 1$', '$\\liminf = 0,\\; \\limsup = 2$', 'Ciąg jest zbieżny do $2$'],
+        correct: 0,
+        explanation: 'Dla $n=2k$ podciąg dąży do $2$, a dla $n=2k+1$ do $-2$. Zbiór punktów skupienia to $S = \\{-2, 2\\}$.'
+      },
+      {
+        topic: 'Szeregi · Zbieżność',
+        question: 'Dla jakich wartości parametru $\\alpha \\in \\mathbb{R}$ szereg $\\sum_{n=1}^{\\infty} \\frac{1}{n^{2\\alpha - 1}}$ jest zbieżny?',
+        options: ['$\\alpha > 1$', '$\\alpha > \\frac{1}{2}$', '$\\alpha \\ge 1$', '$\\alpha > 2$'],
+        correct: 0,
+        explanation: 'Szereg Dirichleta zbiega wtedy i tylko wtedy, gdy wykładnik jest ściśle większy od $1$: $2\\alpha - 1 > 1 \\iff 2\\alpha > 2 \\iff \\alpha > 1$.'
+      },
+      {
+        topic: 'Szeregi · Geometryczny',
+        question: 'Ile wynosi suma szeregu $\\sum_{n=0}^{\\infty} \\frac{2}{3^n}$?',
+        options: ['$3$', '$2$', '$6$', 'Szereg jest rozbieżny'],
+        correct: 0,
+        explanation: 'To szereg geometryczny o $a_1 = 2$ (dla $n=0$) oraz $q = \\frac{1}{3}$ ($|q| < 1$). Suma $S = \\frac{2}{1 - 1/3} = \\frac{2}{2/3} = 3$.'
+      },
+      {
+        topic: 'Szeregi · Naprzemienne',
+        question: 'Szereg $\\sum_{n=1}^{\\infty} \\frac{(-1)^n}{n}$ jest:',
+        options: ['Zbieżny warunkowo', 'Zbieżny bezwzględnie', 'Rozbieżny', 'Niespełniający warunku koniecznego'],
+        correct: 0,
+        explanation: 'Szereg modułów $\\sum \\frac{1}{n}$ jest rozbieżny, natomiast sam szereg spełnia założenia kryterium Leibniza ($\\frac{1}{n}$ maleje do $0$) — stąd zbieżność warunkowa.'
+      },
+      {
+        topic: 'Granice funkcji',
+        question: 'Oblicz bez reguły de l\'Hospitala: $\\lim_{x\\to 0} \\frac{\\sin(5x)}{2x}$:',
+        options: ['$\\frac{5}{2}$', '$\\frac{2}{5}$', '$1$', '$0$'],
+        correct: 0,
+        explanation: 'Rozpisujemy $\\frac{\\sin(5x)}{5x} \\cdot \\frac{5}{2} \\to 1 \\cdot \\frac{5}{2} = \\frac{5}{2}$.'
+      },
+      {
+        topic: 'Granice funkcji · Pułapka',
+        question: 'Ile wynosi granica $\\lim_{x\\to -\\infty} \\frac{\\sqrt{4x^2 + 1}}{x}$?',
+        options: ['$-2$', '$2$', '$4$', '$-4$'],
+        correct: 0,
+        explanation: 'Dla $x < 0$ mamy $\\sqrt{4x^2 + 1} = |x|\\sqrt{4 + \\frac{1}{x^2}} = -x\\sqrt{4 + \\frac{1}{x^2}}$. Po skróceniu $x$ otrzymujemy $-\\sqrt{4} = -2$.'
+      },
+      {
+        topic: 'Ciągłość funkcji',
+        question: 'Dla jakiej wartości parametru $b$ funkcja $f(x) = \\frac{e^{3x}-1}{x}$ (dla $x \\neq 0$) oraz $f(0) = b$ jest ciągła w $x_0 = 0$?',
+        options: ['$b = 3$', '$b = 1$', '$b = 0$', '$b = e^3$'],
+        correct: 0,
+        explanation: 'Liczymy granicę: $\\lim_{x\\to 0} \\frac{e^{3x}-1}{3x} \\cdot 3 = 1 \\cdot 3 = 3$. Aby funkcja była ciągła, musi zachodzić $f(0) = b = 3$.'
+      },
+      {
+        topic: 'Ciągłość · Klasyfikacja',
+        question: 'Funkcja $f$ w punkcie $x_0 = 2$ ma granice $L^- = 1$ oraz $L^+ = 5$. Jaki to rodzaj nieciągłości?',
+        options: ['Skokowa (I rodzaju)', 'Usuwalna', 'II rodzaju', 'Funkcja jest ciągła'],
+        correct: 0,
+        explanation: 'Obie granice jednostronne istnieją i są skończone, lecz różne ($1 \\neq 5$) — to definicja nieciągłości skokowej (I rodzaju).'
+      },
+      {
+        topic: 'Asymptoty',
+        question: 'Jakie równanie ma asymptota ukośna funkcji $f(x) = \\frac{2x^2 + 3x - 1}{x}$ przy $x \\to +\\infty$?',
+        options: ['$y = 2x + 3$', '$y = 2x - 1$', '$y = 2$', 'Funkcja nie ma asymptoty ukośnej'],
+        correct: 0,
+        explanation: 'Dzieląc wyrażenie mamy $f(x) = 2x + 3 - \\frac{1}{x}$, więc $a = \\lim \\frac{f(x)}{x} = 2$ oraz $b = \\lim(f(x) - 2x) = 3$.'
+      }
+    ];
+
+    // =========================================================================
+    // 6. DANE: PRZYKŁADOWE ZADANIA KOLOKWIALNE (krok po kroku)
+    // =========================================================================
+    const WORKED_TASKS = [
+      {
+        id: 't1',
+        category: 'Ciągi',
+        difficulty: 'Klasyk kolokwialny',
+        method: 'Metoda ilorazu + tw. Weierstrassa',
+        title: 'Monotoniczność i ograniczoność ciągu z silnią i potęgą',
+        problem: 'Zbadaj monotoniczność i ograniczoność ciągu $a_n = \\frac{(n+2)\\cdot 3^n}{n!}$ dla $n \\ge 1$. Wywnioskuj jego zbieżność.',
+        tip: 'Gdy widzisz silnię i potęgę oraz $a_n > 0$, zawsze licz iloraz $\\frac{a_{n+1}}{a_n}$ i sprawdź, od jakiego $n_0$ jest mniejszy od $1$.',
+        steps: [
+          '<strong>Krok 1 (Znak wyrazów):</strong> Dla każdego $n \\ge 1$ mamy $a_n > 0$, więc ciąg jest ograniczony z dołu przez $0$ i możemy użyć metody ilorazu.',
+          '<strong>Krok 2 (Iloraz):</strong> $$\\frac{a_{n+1}}{a_n} = \\frac{(n+3)\\cdot 3^{n+1}}{(n+1)!} \\cdot \\frac{n!}{(n+2)\\cdot 3^n} = \\frac{3(n+3)}{(n+1)(n+2)}$$',
+          '<strong>Krok 3 (Porównanie z $1$):</strong> Sprawdzamy, kiedy $\\frac{3n+9}{n^2+3n+2} < 1 \\iff 3n+9 < n^2+3n+2 \\iff n^2 > 7$. Nierówność zachodzi dla $n \\ge 3$.',
+          '<strong>Krok 4 (Wniosek i ograniczoność z góry):</strong> Ciąg jest malejący od $n_0 = 3$ (bo $a_1 = 9, a_2 = 18, a_3 = 22{,}5, a_4 = 20{,}25, \\dots$). Zatem $0 < a_n \\le a_3 = 22{,}5$. Jako monotoniczny od pewnego miejsca i ograniczony, ciąg jest <strong>zbieżny</strong> (z tw. Weierstrassa).'
+        ]
+      },
+      {
+        id: 't2',
+        category: 'Ciągi',
+        difficulty: 'Bardzo częste',
+        method: 'Podciągi modulo okres',
+        title: 'Punkty skupienia, $\\liminf$ i $\\limsup$ ciągu z cosinusem',
+        problem: 'Wyznacz zbiór punktów skupienia $S$ oraz granice $\\liminf_{n\\to\\infty} a_n$ i $\\limsup_{n\\to\\infty} a_n$ dla ciągu $a_n = \\frac{n^2}{1+n^2}\\cos\\frac{2\\pi n}{3}$.',
+        tip: 'Argument $\\frac{2\\pi n}{3}$ powtarza wartości cosinusa co $3$. Rozbij $n$ na klasy $3k$, $3k+1$ oraz $3k+2$.',
+        steps: [
+          '<strong>Krok 1 (Czynnik zbieżny):</strong> Zauważamy, że $\\lim_{n\\to\\infty} \\frac{n^2}{1+n^2} = \\lim_{n\\to\\infty} \\frac{1}{\\frac{1}{n^2}+1} = 1$.',
+          '<strong>Krok 2 (Podciąg $n = 3k$):</strong> $\\cos(2\\pi k) = 1$, więc $\\lim_{k\\to\\infty} a_{3k} = 1 \\cdot 1 = 1$.',
+          '<strong>Krok 3 (Podciągi $n = 3k+1$ oraz $n = 3k+2$):</strong> $\\cos\\left(2\\pi k + \\frac{2\\pi}{3}\\right) = -\\frac{1}{2}$ oraz $\\cos\\left(2\\pi k + \\frac{4\\pi}{3}\\right) = -\\frac{1}{2}$. Oba podciągi zbiegają do $-\\frac{1}{2}$.',
+          '<strong>Krok 4 (Odpowiedź):</strong> Zbiór punktów skupienia to $S = \\left\\{-\\frac{1}{2}, 1\\right\\}$. Stąd $\\liminf_{n\\to\\infty} a_n = -\\frac{1}{2}$ oraz $\\limsup_{n\\to\\infty} a_n = 1$. Ciąg jest rozbieżny.'
+        ]
+      },
+      {
+        id: 't3',
+        category: 'Ciągi',
+        difficulty: 'Standardowe',
+        method: 'Liczba e (1^∞) i sprzężenie',
+        title: 'Granica typu $1^\\infty$ oraz granica ze sprzężeniem',
+        problem: 'Oblicz: a) $\\lim_{n\\to\\infty}\\left(\\frac{n^2+3n}{n^2+n}\\right)^{n+1}$ &nbsp;&nbsp; b) $\\lim_{n\\to\\infty}\\left(2^n - \\sqrt{4^n + 2^n}\\right)$.',
+        tip: 'W a) zapisz podstawę jako $1 + (u_n - 1)$, a w b) pomnóż przez sprzężenie, pamiętając, że $4^n = (2^n)^2$.',
+        steps: [
+          '<strong>Podpunkt a) — przekształcenie:</strong> $u_n - 1 = \\frac{n^2+3n}{n^2+n} - 1 = \\frac{2n}{n^2+n} = \\frac{2}{n+1}$.',
+          '<strong>Podpunkt a) — wykładnik liczby $e$:</strong> $\\lim_{n\\to\\infty} (u_n - 1)v_n = \\lim_{n\\to\\infty} \\frac{2}{n+1}\\cdot(n+1) = 2$. Zatem granica wynosi <strong>$e^2$</strong>.',
+          '<strong>Podpunkt b) — sprzężenie:</strong> $$2^n - \\sqrt{4^n + 2^n} = \\frac{4^n - (4^n + 2^n)}{2^n + \\sqrt{4^n + 2^n}} = \\frac{-2^n}{2^n + 2^n\\sqrt{1 + \\frac{1}{2^n}}}$$',
+          '<strong>Podpunkt b) — skrócenie $2^n$:</strong> Otrzymujemy $\\frac{-1}{1 + \\sqrt{1 + 0}} = \\mathbf{-\\frac{1}{2}}$.'
+        ]
+      },
+      {
+        id: 't4',
+        category: 'Szeregi',
+        difficulty: 'Klasyk kolokwialny',
+        method: 'Kryterium ilorazowe + Leibniza',
+        title: 'Zbieżność bezwzględna i warunkowa szeregu z sinusem',
+        problem: 'Zbadaj zbieżność (w tym bezwzględną i warunkową) szeregu $\\sum_{n=1}^{\\infty} (-1)^n \\sin\\left(\\frac{1}{n}\\right)$.',
+        tip: 'Przy szeregu z $(-1)^n$ zawsze najpierw sprawdź szereg wartości bezwzględnych $\\sum |a_n|$.',
+        steps: [
+          '<strong>Krok 1 (Szereg modułów):</strong> Badamy $\\sum_{n=1}^{\\infty} \\sin\\left(\\frac{1}{n}\\right)$ (wyrazy dodatnie, bo $\\frac{1}{n} \\in (0, 1] \\subset (0, \\pi)$).',
+          '<strong>Krok 2 (Kryterium ilorazowe):</strong> Porównujemy z rozbieżnym szeregiem $\\sum \\frac{1}{n}$: $\\lim_{n\\to\\infty} \\frac{\\sin(1/n)}{1/n} = 1 \\in (0, +\\infty)$. Zatem szereg modułów jest <strong>rozbieżny</strong> (brak zbieżności bezwzględnej).',
+          '<strong>Krok 3 (Kryterium Leibniza):</strong> Sprawdzamy $a_n = \\sin\\frac{1}{n}$: 1) $\\frac{1}{n}$ maleje w przedziale $(0, \\frac{\\pi}{2})$, gdzie sinus jest rosnący, więc $(a_n)$ jest malejący; 2) $\\lim_{n\\to\\infty} \\sin\\frac{1}{n} = \\sin 0 = 0$.',
+          '<strong>Krok 4 (Wniosek):</strong> Z kryterium Leibniza szereg jest zbieżny, a ponieważ $\\sum |a_n|$ jest rozbieżny — dany szereg jest <strong>zbieżny warunkowo</strong>.'
+        ]
+      },
+      {
+        id: 't5',
+        category: 'Szeregi',
+        difficulty: 'Pułapka dziedzinowa',
+        method: 'Suma szeregu geometrycznego',
+        title: 'Równanie z szeregiem geometrycznym',
+        problem: 'Rozwiąż równanie $1 + 2x + 4x^2 + 8x^3 + \\dots = \\frac{3}{2}$.',
+        tip: 'Samo wyliczenie $x$ ze wzoru $\\frac{a_1}{1-q}$ to za mało — za brak sprawdzenia warunku $|q| < 1$ traci się punkty!',
+        steps: [
+          '<strong>Krok 1 (Identyfikacja szeregu):</strong> Lewa strona to szereg geometryczny o $a_1 = 1$ oraz ilorazie $q = 2x$.',
+          '<strong>Krok 2 (Warunek zbieżności):</strong> Szereg jest zbieżny wtedy i tylko wtedy, gdy $|q| < 1 \\iff |2x| < 1 \\iff x \\in \\left(-\\frac{1}{2}, \\frac{1}{2}\\right)$.',
+          '<strong>Krok 3 (Rozwiązanie równania):</strong> $$\\frac{1}{1 - 2x} = \\frac{3}{2} \\implies 2 = 3(1 - 2x) \\implies 6x = 1 \\implies x = \\frac{1}{6}$$',
+          '<strong>Krok 4 (Weryfikacja):</strong> Ponieważ $\\frac{1}{6} \\in \\left(-\\frac{1}{2}, \\frac{1}{2}\\right)$, rozwiązanie spełnia warunek zbieżności. Odpowiedź: <strong>$x = \\frac{1}{6}$</strong>.'
+        ]
+      },
+      {
+        id: 't6',
+        category: 'Granice',
+        difficulty: 'Bez de l\'Hospitala',
+        method: 'Podstawienie t = x - x₀',
+        title: 'Granica funkcji z logarytmem i tangensem w $x_0 = 1$',
+        problem: 'Oblicz bez reguły de l\'Hospitala: $\\lim_{x\\to 1} \\frac{\\ln x}{\\operatorname{tg}(x^2 - 1)}$.',
+        tip: 'Nie możesz od razu użyć granic w zerze, bo $x \\to 1$. Zastosuj podstawienie $t = x - 1 \\to 0$.',
+        steps: [
+          '<strong>Krok 1 (Symbol i podstawienie):</strong> Mamy symbol $\\frac{0}{0}$. Podstawiamy $t = x - 1$, skąd $x = t + 1$ oraz $t \\to 0$.',
+          '<strong>Krok 2 (Przepisanie wyrażenia):</strong> $x^2 - 1 = (x-1)(x+1) = t(t+2)$. Granica przyjmuje postać: $$\\lim_{t\\to 0} \\frac{\\ln(1+t)}{\\operatorname{tg}\\bigl(t(t+2)\\bigr)}$$',
+          '<strong>Krok 3 (Dopasowanie do granic specjalnych):</strong> $$\\lim_{t\\to 0} \\frac{\\ln(1+t)}{t} \\cdot \\frac{t(t+2)}{\\operatorname{tg}\\bigl(t(t+2)\\bigr)} \\cdot \\frac{1}{t+2}$$',
+          '<strong>Krok 4 (Wynik):</strong> Pierwszy czynnik dąży do $1$, drugi do $1$ (bo $u = t(t+2) \\to 0$), trzeci do $\\frac{1}{2}$. Wynik: <strong>$\\frac{1}{2}$</strong>.'
+        ]
+      },
+      {
+        id: 't7',
+        category: 'Granice',
+        difficulty: 'Pułapka znakowa',
+        method: 'Wyłączenie x² spod pierwiastka w -∞',
+        title: 'Granica w $-\\infty$ z pierwiastkiem parzystego stopnia',
+        problem: 'Oblicz granicę $\\lim_{x\\to -\\infty} \\frac{\\sqrt{9x^2 - 2x} + x}{2x + 5}$.',
+        tip: 'Zatrzymaj się na sekundę przy znaku $x \\to -\\infty$! $\\sqrt{x^2} = |x| = -x$.',
+        steps: [
+          '<strong>Krok 1 (Wyłączenie $x^2$ spod pierwiastka):</strong> $\\sqrt{9x^2 - 2x} = \\sqrt{x^2\\left(9 - \\frac{2}{x}\\right)} = |x|\\sqrt{9 - \\frac{2}{x}}$.',
+          '<strong>Krok 2 (Znak dla $x \\to -\\infty$):</strong> Ponieważ $x < 0$, mamy $|x| = -x$. Licznik przyjmuje postać $-x\\sqrt{9 - \\frac{2}{x}} + x$.',
+          '<strong>Krok 3 (Podzielenie licznika i mianownika przez $x$):</strong> $$\\lim_{x\\to -\\infty} \\frac{-\\sqrt{9 - \\frac{2}{x}} + 1}{2 + \\frac{5}{x}}$$',
+          '<strong>Krok 4 (Obliczenie wyniku):</strong> $\\frac{-\\sqrt{9 - 0} + 1}{2 + 0} = \\frac{-3 + 1}{2} = \\mathbf{-1}$.'
+        ]
+      },
+      {
+        id: 't8',
+        category: 'Ciągłość',
+        difficulty: 'Pewniak kolokwialny',
+        method: '4-krokowy schemat ciągłości',
+        title: 'Wyznaczanie parametrów ciągłości funkcji klamrowej',
+        problem: 'Wyznacz $a, b \\in \\mathbb{R}$, aby funkcja była ciągła w $\\mathbb{R}$: $$f(x) = \\begin{cases} \\frac{\\sin(ax)}{x} & \\text{dla } x < 0 \\\\ b & \\text{dla } x = 0 \\\\ \\frac{e^{2x}-1}{x} + 1 & \\text{dla } x > 0 \\end{cases}$$',
+        tip: 'Pamiętaj o pełnym 4-krokowym zapisie z kompendium — w tym o komentarzu o ciągłości na przedziałach otwartych!',
+        steps: [
+          '<strong>Krok 1 (Dziedzina):</strong> Dla $x < 0$ i $x > 0$ mianownik $x \\neq 0$, a dla $x = 0$ funkcja ma wartość $b$. Zatem $D_f = \\mathbb{R}$.',
+          '<strong>Krok 2 (Przedziały otwarte):</strong> Na przedziałach $(-\\infty, 0)$ oraz $(0, +\\infty)$ funkcja jest złożeniem i ilorazem funkcji elementarnych o niezerowym mianowniku — jest tam ciągła.',
+          '<strong>Krok 3 (Granice w punkcie sklejenia $x_0 = 0$):</strong><br/>$L^- = \\lim_{x\\to 0^-} \\frac{\\sin(ax)}{x} = a$,<br/>$L^+ = \\lim_{x\\to 0^+} \\left(\\frac{e^{2x}-1}{2x}\\cdot 2 + 1\\right) = 2 + 1 = 3$,<br/>$f(0) = b$.',
+          '<strong>Krok 4 (Układ równań):</strong> Warunek ciągłości $L^- = L^+ = f(0)$ daje $a = 3$ oraz $b = 3$.'
+        ]
+      },
+      {
+        id: 't9',
+        category: 'Asymptoty',
+        difficulty: 'Kompleksowe',
+        method: 'Dziedzina -> Pionowe -> Poziome/Ukośne',
+        title: 'Wyznaczanie wszystkich asymptot funkcji wymiernej',
+        problem: 'Wyznacz wszystkie asymptoty wykresu funkcji $f(x) = \\frac{x^2 + 2x - 1}{x - 1}$.',
+        tip: 'Zawsze zacznij od dziedziny $D_f$ i sprawdź granice w punkcie wyrzuconym z dziedziny oraz osobno w $+\\infty$ i $-\\infty$.',
+        steps: [
+          '<strong>Krok 1 (Dziedzina):</strong> $D_f = \\mathbb{R} \\setminus \\{1\\}$. Kandydatem na asymptotę pionową jest $x = 1$.',
+          '<strong>Krok 2 (Asymptota pionowa):</strong> $\\lim_{x\\to 1^-} \\frac{x^2+2x-1}{x-1} = \\left[\\frac{2}{0^-}\\right] = -\\infty$ oraz $\\lim_{x\\to 1^+} f(x) = \\left[\\frac{2}{0^+}\\right] = +\\infty$. Prosta <strong>$x = 1$</strong> jest obustronną asymptotą pionową.',
+          '<strong>Krok 3 (Asymptoty poziome):</strong> $\\lim_{x\\to \\pm\\infty} \\frac{x^2+2x-1}{x-1} = \\pm\\infty$, więc funkcja nie ma asymptot poziomych.',
+          '<strong>Krok 4 (Asymptota ukośna w $\\pm\\infty$):</strong><br/>$a = \\lim_{x\\to\\pm\\infty} \\frac{x^2+2x-1}{x^2-x} = 1$,<br/>$b = \\lim_{x\\to\\pm\\infty} \\left(\\frac{x^2+2x-1}{x-1} - x\\right) = \\lim_{x\\to\\pm\\infty} \\frac{3x-1}{x-1} = 3$.<br/>W $+\\infty$ i $-\\infty$ istnieje asymptota ukośna <strong>$y = x + 3$</strong>.'
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 7. STAN APLIKACJI I ZAPIS W LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'analiza1_studio_state_v1';
+    let appState = {
+      activeTab: 'games',
+      activeGame: 'flashcards',
+      darkMode: false,
+      masteredCards: [],
+      completedTasks: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {
+        // Ignoruj błędy localStorage w środowiskach z ograniczonym dostępem
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        // Ignoruj błędy localStorage
+      }
+      updateReadinessIndicator();
+    }
+
+    // =========================================================================
+    // 8. RENDEROWANIE MATEMATYKI (KaTeX) I POWIADOMIENIA
+    // =========================================================================
+    function renderMath(targetEl = document.body) {
+      try {
+        if (typeof window.renderMathInElement === 'function' && targetEl) {
+          window.renderMathInElement(targetEl, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+          });
+        }
+      } catch (err) {
+        console.warn('KaTeX render warning:', err);
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors =
+        type === 'warn'
+          ? 'bg-warn-700 text-white'
+          : 'bg-forest-800 dark:bg-forest-600 text-white';
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-lg animate-fade-up ${colors}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 2400);
+    }
+
+    function updateReadinessIndicator() {
+      const totalItems = FLASHCARDS.length + WORKED_TASKS.length;
+      const doneItems = appState.masteredCards.length + appState.completedTasks.length;
+      const pct = Math.min(100, Math.round((doneItems / totalItems) * 100));
+      const bar = document.getElementById('readinessBar');
+      const txt = document.getElementById('readinessPct');
+      if (bar) bar.style.width = `${pct}%`;
+      if (txt) txt.textContent = `${pct}%`;
+    }
+
+    // =========================================================================
+    // 9. NAWIGACJA, MOTYW I MENU W PRAWYM GÓRNYM ROGU
+    // =========================================================================
+    function applyTheme() {
+      if (appState.darkMode) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function toggleTheme() {
+      appState.darkMode = !appState.darkMode;
+      applyTheme();
+      saveState();
+    }
+
+    function toggleGameMenu(event) {
+      if (event) event.stopPropagation();
+      const menu = document.getElementById('gameMenuDropdown');
+      const chevron = document.getElementById('gameMenuChevron');
+      const btn = document.getElementById('gameMenuBtn');
+      const isHidden = menu.classList.contains('hidden');
+      if (isHidden) {
+        menu.classList.remove('hidden');
+        chevron.classList.add('rotate-180');
+        btn.setAttribute('aria-expanded', 'true');
+      } else {
+        closeGameMenu();
+      }
+    }
+
+    function closeGameMenu() {
+      const menu = document.getElementById('gameMenuDropdown');
+      const chevron = document.getElementById('gameMenuChevron');
+      const btn = document.getElementById('gameMenuBtn');
+      if (menu && !menu.classList.contains('hidden')) {
+        menu.classList.add('hidden');
+        chevron.classList.remove('rotate-180');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('gameMenuDropdown');
+      const btn = document.getElementById('gameMenuBtn');
+      if (menu && !menu.contains(e.target) && !btn.contains(e.target)) {
+        closeGameMenu();
+      }
+    });
+
+    function switchMainTab(tabName) {
+      appState.activeTab = tabName;
+      ['games', 'compendium', 'tasks'].forEach((t) => {
+        const panel = document.getElementById(`tab-${t}`);
+        const dNav = document.getElementById(`nav-${t}`);
+        const mNav = document.getElementById(`mnav-${t}`);
+        const active = t === tabName;
+        panel.classList.toggle('hidden', !active);
+
+        const activeClasses = ['bg-white', 'dark:bg-[#1f3329]', 'text-forest-800', 'dark:text-forest-100', 'shadow-sm'];
+        const inactiveClasses = ['text-slate-600', 'dark:text-slate-400', 'hover:text-forest-800', 'dark:hover:text-forest-200'];
+
+        [dNav, mNav].forEach((btn) => {
+          if (!btn) return;
+          btn.classList.remove(...activeClasses, ...inactiveClasses);
+          btn.classList.add(...(active ? activeClasses : inactiveClasses));
+        });
+      });
+
+      if (tabName === 'compendium') {
+        renderMath(document.getElementById('tab-compendium'));
+      } else if (tabName === 'tasks') {
+        renderTasks();
+      }
+      saveState();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectGame(gameKey) {
+      appState.activeGame = gameKey;
+      closeGameMenu();
+      switchMainTab('games');
+
+      // Przełącz widoczność panelu gry
+      document.querySelectorAll('.game-panel').forEach((p) => p.classList.add('hidden'));
+      const activePanel = document.getElementById(`game-${gameKey}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      // Podświetl pigułki wyboru gry
+      document.querySelectorAll('[data-pill-game]').forEach((btn) => {
+        const isSelected = btn.getAttribute('data-pill-game') === gameKey;
+        btn.className = isSelected
+          ? 'game-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-forest-700 text-white shadow-sm'
+          : 'game-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-paper-100 dark:bg-[#182820] text-slate-700 dark:text-slate-300 hover:bg-forest-50 dark:hover:bg-forest-900/50';
+      });
+
+      // Podświetl aktywną pozycję w prawym górnym menu
+      document.querySelectorAll('[data-menu-game]').forEach((btn) => {
+        const isSelected = btn.getAttribute('data-menu-game') === gameKey;
+        btn.classList.toggle('bg-forest-50', isSelected);
+        btn.classList.toggle('dark:bg-forest-900/60', isSelected);
+      });
+
+      // Inicjalizuj wybraną grę, jeśli potrzeba
+      if (gameKey === 'flashcards') renderFlashcard();
+      if (gameKey === 'triage' && triageOrder.length === 0) initTriageGame();
+      if (gameKey === 'traps' && trapsOrder.length === 0) initTrapsGame();
+      if (gameKey === 'match' && !matchInitialized) loadMatchDeck(0);
+      if (gameKey === 'exam' && !examInitialized) startExam();
+
+      saveState();
+    }
+
+    // =========================================================================
+    // 10. GRA 1: FISZKI 3D
+    // =========================================================================
+    let fcDeck = [...FLASHCARDS];
+    let fcCategory = 'Wszystkie';
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function buildFlashcardCategories() {
+      const cats = ['Wszystkie', 'Ciągi', 'Szeregi', 'Granice', 'Ciągłość', 'Asymptoty', 'Do powtórki'];
+      const wrap = document.getElementById('fcCategoryFilters');
+      wrap.innerHTML = '';
+      cats.forEach((cat) => {
+        const btn = document.createElement('button');
+        const active = cat === fcCategory;
+        btn.className = active
+          ? 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-forest-700 text-white shadow-sm transition-colors'
+          : 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-[#16241d] text-slate-600 dark:text-slate-300 border border-forest-200/70 dark:border-forest-800 hover:bg-forest-50 dark:hover:bg-forest-900/50 transition-colors';
+        btn.textContent = cat;
+        btn.onclick = () => {
+          fcCategory = cat;
+          applyFlashcardFilter();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function applyFlashcardFilter() {
+      if (fcCategory === 'Wszystkie') {
+        fcDeck = [...FLASHCARDS];
+      } else if (fcCategory === 'Do powtórki') {
+        fcDeck = FLASHCARDS.filter((c) => !appState.masteredCards.includes(c.id));
+        if (fcDeck.length === 0) {
+          showToast('Wszystkie fiszki są już opanowane! Wracam do pełnej talii.');
+          fcCategory = 'Wszystkie';
+          fcDeck = [...FLASHCARDS];
+        }
+      } else {
+        fcDeck = FLASHCARDS.filter((c) => c.category === fcCategory);
+      }
+      fcIndex = 0;
+      fcFlipped = false;
+      buildFlashcardCategories();
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      if (!fcDeck.length) return;
+      const card = fcDeck[fcIndex];
+      const inner = document.getElementById('flashcardInner');
+      inner.classList.toggle('is-flipped', fcFlipped);
+
+      document.getElementById('fcCounter').textContent = `Karta ${fcIndex + 1} z ${fcDeck.length}`;
+      document.getElementById('fcMasteredStats').textContent = `Opanowane: ${appState.masteredCards.length} / ${FLASHCARDS.length}`;
+      document.getElementById('fcFrontBadge').textContent = card.category;
+      document.getElementById('fcBackBadge').textContent = card.category;
+
+      const isMastered = appState.masteredCards.includes(card.id);
+      document.getElementById('fcMasteredPill').classList.toggle('hidden', !isMastered);
+
+      const frontEl = document.getElementById('fcFrontText');
+      const backEl = document.getElementById('fcBackText');
+      const hintEl = document.getElementById('fcHintText');
+
+      frontEl.innerHTML = card.front;
+      backEl.innerHTML = card.back;
+      hintEl.innerHTML = card.hint;
+      document.getElementById('fcHintBox').classList.add('hidden');
+
+      renderMath(document.getElementById('game-flashcards'));
+    }
+
+    function flipFlashcard() {
+      fcFlipped = !fcFlipped;
+      document.getElementById('flashcardInner').classList.toggle('is-flipped', fcFlipped);
+    }
+
+    function toggleHint(e) {
+      e.stopPropagation();
+      const box = document.getElementById('fcHintBox');
+      box.classList.toggle('hidden');
+      renderMath(box);
+    }
+
+    function nextFlashcard() {
+      fcFlipped = false;
+      fcIndex = (fcIndex + 1) % fcDeck.length;
+      renderFlashcard();
+    }
+
+    function prevFlashcard() {
+      fcFlipped = false;
+      fcIndex = (fcIndex - 1 + fcDeck.length) % fcDeck.length;
+      renderFlashcard();
+    }
+
+    function markFlashcard(known) {
+      const card = fcDeck[fcIndex];
+      const exists = appState.masteredCards.includes(card.id);
+      if (known && !exists) {
+        appState.masteredCards.push(card.id);
+        showToast('Świetnie! Karta oznaczona jako opanowana.');
+      } else if (!known && exists) {
+        appState.masteredCards = appState.masteredCards.filter((id) => id !== card.id);
+        showToast('Dodano do powtórki.', 'warn');
+      } else if (!known) {
+        showToast('Wrócimy do tej karty później.', 'warn');
+      }
+      saveState();
+      nextFlashcard();
+    }
+
+    function shuffleFlashcards() {
+      for (let i = fcDeck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [fcDeck[i], fcDeck[j]] = [fcDeck[j], fcDeck[i]];
+      }
+      fcIndex = 0;
+      fcFlipped = false;
+      renderFlashcard();
+      showToast('Talia została potasowana.');
+    }
+
+    function resetFlashcardProgress() {
+      appState.masteredCards = [];
+      saveState();
+      applyFlashcardFilter();
+      showToast('Zresetowano postęp fiszek.', 'warn');
+    }
+
+    // Skróty klawiszowe dla fiszek
+    document.addEventListener('keydown', (e) => {
+      if (appState.activeTab !== 'games' || appState.activeGame !== 'flashcards') return;
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        flipFlashcard();
+      } else if (e.code === 'ArrowRight') {
+        nextFlashcard();
+      } else if (e.code === 'ArrowLeft') {
+        prevFlashcard();
+      }
+    });
+
+    // =========================================================================
+    // 11. GRA 2: DOBÓR METODY (TRIAGE)
+    // =========================================================================
+    let triageOrder = [];
+    let triageIdx = 0;
+    let triageCorrectCount = 0;
+    let triageAnsweredCount = 0;
+    let triageStreakCount = 0;
+    let triageLocked = false;
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function initTriageGame() {
+      triageOrder = shuffleArray(TRIAGE_QUESTIONS);
+      triageIdx = 0;
+      triageCorrectCount = 0;
+      triageAnsweredCount = 0;
+      triageStreakCount = 0;
+      updateTriageStats();
+      renderTriageQuestion();
+    }
+
+    function updateTriageStats() {
+      document.getElementById('triageStreak').textContent = triageStreakCount;
+      document.getElementById('triageScore').textContent = `${triageCorrectCount} / ${triageAnsweredCount}`;
+    }
+
+    function renderTriageQuestion() {
+      triageLocked = false;
+      const q = triageOrder[triageIdx];
+      document.getElementById('triageTopic').textContent = q.topic;
+      document.getElementById('triageProgress').textContent = `Zadanie ${triageIdx + 1} z ${triageOrder.length}`;
+      document.getElementById('triagePrompt').textContent = q.prompt;
+      document.getElementById('triageFormula').innerHTML = q.formula;
+
+      const feedback = document.getElementById('triageFeedback');
+      feedback.classList.add('hidden');
+      document.getElementById('triageNextWrap').classList.add('hidden');
+
+      // Potasuj odpowiedzi z zachowaniem indeksu poprawnej
+      const indexedOptions = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correct }));
+      const shuffledOpts = shuffleArray(indexedOptions);
+
+      const optionsWrap = document.getElementById('triageOptions');
+      optionsWrap.innerHTML = '';
+      shuffledOpts.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.className =
+          'text-left p-4 rounded-2xl border border-forest-200/80 dark:border-forest-800 bg-white dark:bg-[#16241d] hover:border-forest-500 hover:bg-forest-50/70 dark:hover:bg-forest-900/40 text-sm font-medium transition-all';
+        btn.innerHTML = opt.text;
+        btn.dataset.correct = opt.isCorrect ? '1' : '0';
+        btn.onclick = () => handleTriageAnswer(btn, opt.isCorrect, q.explanation);
+        optionsWrap.appendChild(btn);
+      });
+
+      renderMath(document.getElementById('triageCard'));
+    }
+
+    function handleTriageAnswer(clickedBtn, isCorrect, explanation) {
+      if (triageLocked) return;
+      triageLocked = true;
+      triageAnsweredCount++;
+
+      const allBtns = document.querySelectorAll('#triageOptions button');
+      allBtns.forEach((b) => {
+        b.disabled = true;
+        if (b.dataset.correct === '1') {
+          b.className = 'text-left p-4 rounded-2xl border-2 border-forest-600 bg-forest-50 dark:bg-forest-900/70 text-forest-900 dark:text-forest-100 text-sm font-semibold';
+        }
+      });
+
+      const fb = document.getElementById('triageFeedback');
+      fb.classList.remove('hidden');
+
+      if (isCorrect) {
+        triageCorrectCount++;
+        triageStreakCount++;
+        fb.className = 'rounded-2xl p-4 text-sm bg-forest-50 dark:bg-forest-900/50 border border-forest-200 dark:border-forest-800 text-forest-900 dark:text-forest-100';
+        fb.innerHTML = `<strong>Trafny wybór!</strong> ${explanation}`;
+      } else {
+        triageStreakCount = 0;
+        clickedBtn.className = 'text-left p-4 rounded-2xl border-2 border-warn-600 bg-warn-50 dark:bg-orange-950/60 text-warn-700 dark:text-orange-200 text-sm font-semibold animate-shake';
+        fb.className = 'rounded-2xl p-4 text-sm bg-warn-50 dark:bg-orange-950/40 border border-warn-100 dark:border-orange-900/60 text-warn-700 dark:text-orange-200';
+        fb.innerHTML = `<strong>Nie do końca.</strong> ${explanation}`;
+      }
+
+      updateTriageStats();
+      document.getElementById('triageNextWrap').classList.remove('hidden');
+      renderMath(fb);
+    }
+
+    function nextTriageQuestion() {
+      triageIdx++;
+      if (triageIdx >= triageOrder.length) {
+        showToast(`Koniec rundy! Twój wynik: ${triageCorrectCount} / ${triageOrder.length}.`);
+        initTriageGame();
+      } else {
+        renderTriageQuestion();
+      }
+    }
+
+    // =========================================================================
+    // 12. GRA 3: WYKRYWACZ PUŁAPEK (PRAWDA / FAŁSZ)
+    // =========================================================================
+    let trapsOrder = [];
+    let trapsIdx = 0;
+    let trapsScoreCount = 0;
+    let trapsStreakCount = 0;
+    let trapsLocked = false;
+
+    function initTrapsGame() {
+      trapsOrder = shuffleArray(TRAP_QUESTIONS);
+      trapsIdx = 0;
+      trapsScoreCount = 0;
+      trapsStreakCount = 0;
+      updateTrapsStats();
+      renderTrapQuestion();
+    }
+
+    function updateTrapsStats() {
+      document.getElementById('trapsScore').textContent = `${trapsScoreCount} / ${trapsIdx + (trapsLocked ? 1 : 0)}`;
+      document.getElementById('trapsStreak').textContent = trapsStreakCount;
+    }
+
+    function renderTrapQuestion() {
+      trapsLocked = false;
+      const q = trapsOrder[trapsIdx];
+      document.getElementById('trapsCategory').textContent = q.category;
+      document.getElementById('trapsProgress').textContent = `Twierdzenie ${trapsIdx + 1} z ${trapsOrder.length}`;
+      document.getElementById('trapsStatement').innerHTML = q.statement;
+      document.getElementById('trapsFeedback').classList.add('hidden');
+      document.getElementById('trapsNextWrap').classList.add('hidden');
+      document.querySelectorAll('#trapsButtons button').forEach((b) => {
+        b.disabled = false;
+        b.classList.remove('opacity-50');
+      });
+      renderMath(document.getElementById('trapsCard'));
+    }
+
+    function answerTrap(userSaidTrue) {
+      if (trapsLocked) return;
+      trapsLocked = true;
+      const q = trapsOrder[trapsIdx];
+      const isRight = userSaidTrue === q.isTrue;
+
+      document.querySelectorAll('#trapsButtons button').forEach((b) => {
+        b.disabled = true;
+        b.classList.add('opacity-60');
+      });
+
+      const fb = document.getElementById('trapsFeedback');
+      fb.classList.remove('hidden');
+
+      if (isRight) {
+        trapsScoreCount++;
+        trapsStreakCount++;
+        fb.className = 'rounded-2xl p-4 text-sm leading-relaxed bg-forest-50 dark:bg-forest-900/50 border border-forest-200 dark:border-forest-800 text-forest-900 dark:text-forest-100';
+        fb.innerHTML = `<strong>Czujność na piątkę!</strong> ${q.explanation}`;
+      } else {
+        trapsStreakCount = 0;
+        fb.className = 'rounded-2xl p-4 text-sm leading-relaxed bg-warn-50 dark:bg-orange-950/50 border border-warn-100 dark:border-orange-900/60 text-warn-700 dark:text-orange-200 animate-shake';
+        fb.innerHTML = `<strong>Uwaga — pułapka!</strong> ${q.explanation}`;
+      }
+
+      updateTrapsStats();
+      document.getElementById('trapsNextWrap').classList.remove('hidden');
+      renderMath(fb);
+    }
+
+    function nextTrapQuestion() {
+      trapsIdx++;
+      if (trapsIdx >= trapsOrder.length) {
+        showToast(`Runda zakończona! Wykryto ${trapsScoreCount} / ${trapsOrder.length}.`);
+        initTrapsGame();
+      } else {
+        renderTrapQuestion();
+      }
+    }
+
+    // =========================================================================
+    // 13. GRA 4: ŁĄCZENIE PAR
+    // =========================================================================
+    let currentMatchDeck = 0;
+    let matchInitialized = false;
+    let matchSelectedLeft = null;
+    let matchSelectedRight = null;
+    let matchSolved = 0;
+    let matchMistakesCount = 0;
+    let matchSeconds = 0;
+    let matchTimerId = null;
+
+    function loadMatchDeck(deckIndex) {
+      matchInitialized = true;
+      currentMatchDeck = deckIndex;
+      matchSelectedLeft = null;
+      matchSelectedRight = null;
+      matchSolved = 0;
+      matchMistakesCount = 0;
+      matchSeconds = 0;
+
+      if (matchTimerId) clearInterval(matchTimerId);
+      updateMatchTimer();
+      matchTimerId = setInterval(() => {
+        if (appState.activeTab === 'games' && appState.activeGame === 'match') {
+          matchSeconds++;
+          updateMatchTimer();
+        }
+      }, 1000);
+
+      // Styl przycisków zestawu
+      document.querySelectorAll('.match-deck-btn').forEach((btn) => {
+        const active = Number(btn.dataset.matchDeck) === deckIndex;
+        btn.className = active
+          ? 'match-deck-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-forest-700 text-white border border-forest-700 transition-colors'
+          : 'match-deck-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-[#16241d] text-slate-600 dark:text-slate-300 border border-forest-200 dark:border-forest-800 hover:bg-forest-50 transition-colors';
+      });
+
+      const deck = MATCH_DECKS[deckIndex];
+      document.getElementById('matchCount').textContent = `0 / ${deck.pairs.length}`;
+      document.getElementById('matchMistakes').textContent = '0';
+      document.getElementById('matchCompleteBanner').classList.add('hidden');
+
+      const leftItems = shuffleArray(deck.pairs.map((p, idx) => ({ id: idx, html: p.left })));
+      const rightItems = shuffleArray(deck.pairs.map((p, idx) => ({ id: idx, html: p.right })));
+
+      const leftCol = document.getElementById('matchLeftCol');
+      const rightCol = document.getElementById('matchRightCol');
+      leftCol.innerHTML = '';
+      rightCol.innerHTML = '';
+
+      leftItems.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.className = 'match-tile w-full text-left p-3.5 rounded-2xl border border-forest-200/80 dark:border-forest-800 bg-paper-50 dark:bg-[#111c16] hover:border-forest-500 text-sm font-medium transition-all min-h-[60px] flex items-center';
+        btn.dataset.pairId = item.id;
+        btn.dataset.side = 'left';
+        btn.innerHTML = `<span>${item.html}</span>`;
+        btn.onclick = () => selectMatchTile(btn);
+        leftCol.appendChild(btn);
+      });
+
+      rightItems.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.className = 'match-tile w-full text-left p-3.5 rounded-2xl border border-forest-200/80 dark:border-forest-800 bg-paper-50 dark:bg-[#111c16] hover:border-forest-500 text-sm font-medium transition-all min-h-[60px] flex items-center';
+        btn.dataset.pairId = item.id;
+        btn.dataset.side = 'right';
+        btn.innerHTML = `<span>${item.html}</span>`;
+        btn.onclick = () => selectMatchTile(btn);
+        rightCol.appendChild(btn);
+      });
+
+      renderMath(document.getElementById('game-match'));
+    }
+
+    function updateMatchTimer() {
+      const m = String(Math.floor(matchSeconds / 60)).padStart(2, '0');
+      const s = String(matchSeconds % 60).padStart(2, '0');
+      const el = document.getElementById('matchTimer');
+      if (el) el.textContent = `${m}:${s}`;
+    }
+
+    function selectMatchTile(btn) {
+      if (btn.disabled) return;
+      const side = btn.dataset.side;
+
+      const clearSideSelection = (s) => {
+        document.querySelectorAll(`.match-tile[data-side="${s}"]`).forEach((t) => {
+          if (!t.disabled) {
+            t.classList.remove('ring-2', 'ring-forest-600', 'bg-forest-50', 'dark:bg-forest-900/60');
+          }
+        });
+      };
+
+      clearSideSelection(side);
+      btn.classList.add('ring-2', 'ring-forest-600', 'bg-forest-50', 'dark:bg-forest-900/60');
+
+      if (side === 'left') matchSelectedLeft = btn;
+      else matchSelectedRight = btn;
+
+      if (matchSelectedLeft && matchSelectedRight) {
+        const l = matchSelectedLeft;
+        const r = matchSelectedRight;
+        matchSelectedLeft = null;
+        matchSelectedRight = null;
+
+        if (l.dataset.pairId === r.dataset.pairId) {
+          // Dopasowano!
+          [l, r].forEach((t) => {
+            t.disabled = true;
+            t.className = 'match-tile w-full text-left p-3.5 rounded-2xl border border-forest-500/40 bg-forest-100/70 dark:bg-forest-900/50 text-forest-800 dark:text-forest-200 text-sm font-semibold opacity-75 min-h-[60px] flex items-center transition-all';
+          });
+          matchSolved++;
+          const total = MATCH_DECKS[currentMatchDeck].pairs.length;
+          document.getElementById('matchCount').textContent = `${matchSolved} / ${total}`;
+
+          if (matchSolved === total) {
+            clearInterval(matchTimerId);
+            document.getElementById('matchSummaryText').textContent = `Czas: ${document.getElementById('matchTimer').textContent} · Liczba błędów: ${matchMistakesCount}.`;
+            document.getElementById('matchCompleteBanner').classList.remove('hidden');
+            showToast('Brawo! Wszystkie pary dopasowane.');
+          }
+        } else {
+          // Błąd
+          matchMistakesCount++;
+          document.getElementById('matchMistakes').textContent = matchMistakesCount;
+          [l, r].forEach((t) => {
+            t.classList.remove('ring-forest-600', 'bg-forest-50', 'dark:bg-forest-900/60');
+            t.classList.add('ring-2', 'ring-warn-600', 'bg-warn-50', 'dark:bg-orange-950/60', 'animate-shake');
+          });
+          setTimeout(() => {
+            [l, r].forEach((t) => {
+              t.classList.remove('ring-2', 'ring-warn-600', 'bg-warn-50', 'dark:bg-orange-950/60', 'animate-shake');
+            });
+          }, 420);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 14. GRA 5: SYMULATOR KOLOKWIUM
+    // =========================================================================
+    let examInitialized = false;
+    let examQuestions = [];
+    let examAnswers = [];
+    let examCurrent = 0;
+
+    function startExam() {
+      examInitialized = true;
+      examQuestions = shuffleArray(EXAM_BANK).map((q) => {
+        const opts = shuffleArray(q.options.map((text, idx) => ({ text, isCorrect: idx === q.correct })));
+        return { ...q, shuffledOptions: opts };
+      });
+      examAnswers = new Array(examQuestions.length).fill(null);
+      examCurrent = 0;
+      renderExamQuestion();
+    }
+
+    function renderExamQuestion() {
+      const container = document.getElementById('examContainer');
+      const q = examQuestions[examCurrent];
+      const chosen = examAnswers[examCurrent];
+
+      const dotsHtml = examQuestions
+        .map((_, i) => {
+          const isCur = i === examCurrent;
+          const isAns = examAnswers[i] !== null;
+          const cls = isCur
+            ? 'bg-forest-700 text-white ring-2 ring-forest-300 dark:ring-forest-700'
+            : isAns
+            ? 'bg-forest-100 dark:bg-forest-900 text-forest-800 dark:text-forest-200'
+            : 'bg-paper-100 dark:bg-[#0e1712] text-slate-400';
+          return `<button onclick="jumpExam(${i})" class="w-8 h-8 rounded-lg text-xs font-bold transition-all ${cls}">${i + 1}</button>`;
+        })
+        .join('');
+
+      const optionsHtml = q.shuffledOptions
+        .map((opt, idx) => {
+          const isSelected = chosen === idx;
+          const cls = isSelected
+            ? 'border-2 border-forest-600 bg-forest-50 dark:bg-forest-900/60 text-forest-900 dark:text-forest-100 font-semibold'
+            : 'border border-forest-200/80 dark:border-forest-800 bg-white dark:bg-[#16241d] hover:border-forest-400';
+          return `<button onclick="chooseExamOption(${idx})" class="w-full text-left p-4 rounded-2xl text-sm transition-all flex items-center gap-3 ${cls}">
+            <span class="w-6 h-6 rounded-full border border-current flex items-center justify-center text-xs font-bold shrink-0">${String.fromCharCode(65 + idx)}</span>
+            <span>${opt.text}</span>
+          </button>`;
+        })
+        .join('');
+
+      const answeredAll = examAnswers.every((a) => a !== null);
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-forest-100 dark:border-forest-900">
+            <div class="flex flex-wrap gap-1.5">${dotsHtml}</div>
+            <span class="text-xs font-semibold text-forest-700 dark:text-forest-300">${q.topic}</span>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-paper-50 dark:bg-[#0e1712] border border-forest-100 dark:border-forest-900 text-base sm:text-lg font-medium leading-relaxed">
+            ${q.question}
+          </div>
+
+          <div class="space-y-2.5">${optionsHtml}</div>
+
+          <div class="flex items-center justify-between pt-3 border-t border-forest-100 dark:border-forest-900">
+            <button onclick="jumpExam(${Math.max(0, examCurrent - 1)})" ${examCurrent === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl border border-forest-200 dark:border-forest-800 text-xs sm:text-sm font-semibold disabled:opacity-40">
+              &larr; Poprzednie
+            </button>
+
+            ${
+              examCurrent < examQuestions.length - 1
+                ? `<button onclick="jumpExam(${examCurrent + 1})" class="px-5 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs sm:text-sm font-semibold">Następne &rarr;</button>`
+                : `<button onclick="finishExam()" class="px-5 py-2.5 rounded-xl ${answeredAll ? 'bg-forest-700 hover:bg-forest-800' : 'bg-warn-700 hover:bg-warn-600'} text-white text-xs sm:text-sm font-semibold">Zakończ i oceń kolokwium</button>`
+            }
+          </div>
+        </div>
+      `;
+
+      renderMath(container);
+    }
+
+    function jumpExam(index) {
+      examCurrent = index;
+      renderExamQuestion();
+    }
+
+    function chooseExamOption(optIdx) {
+      examAnswers[examCurrent] = optIdx;
+      renderExamQuestion();
+    }
+
+    function finishExam() {
+      let score = 0;
+      examQuestions.forEach((q, i) => {
+        const chosen = examAnswers[i];
+        if (chosen !== null && q.shuffledOptions[chosen].isCorrect) score++;
+      });
+
+      const pct = Math.round((score / examQuestions.length) * 100);
+      let grade = '2.0 (Niezaliczone)';
+      let gradeColor = 'text-warn-700 dark:text-orange-300';
+      if (pct >= 90) { grade = '5.0 (Bardzo dobry)'; gradeColor = 'text-forest-700 dark:text-forest-300'; }
+      else if (pct >= 80) { grade = '4.5 (Dobry plus)'; gradeColor = 'text-forest-700 dark:text-forest-300'; }
+      else if (pct >= 70) { grade = '4.0 (Dobry)'; gradeColor = 'text-forest-700 dark:text-forest-300'; }
+      else if (pct >= 60) { grade = '3.5 (Dostateczny plus)'; gradeColor = 'text-emerald-700 dark:text-emerald-300'; }
+      else if (pct >= 50) { grade = '3.0 (Dostateczny)'; gradeColor = 'text-emerald-700 dark:text-emerald-300'; }
+
+      const reviewHtml = examQuestions
+        .map((q, i) => {
+          const chosen = examAnswers[i];
+          const isOk = chosen !== null && q.shuffledOptions[chosen].isCorrect;
+          const correctOpt = q.shuffledOptions.find((o) => o.isCorrect);
+          const userText = chosen !== null ? q.shuffledOptions[chosen].text : '<em>Brak odpowiedzi</em>';
+
+          return `
+            <div class="p-4 rounded-2xl border ${isOk ? 'border-forest-200 dark:border-forest-800 bg-forest-50/50 dark:bg-forest-950/30' : 'border-warn-100 dark:border-orange-900/60 bg-warn-50/50 dark:bg-orange-950/20'} space-y-1.5 text-sm">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-xs uppercase tracking-wide ${isOk ? 'text-forest-700 dark:text-forest-300' : 'text-warn-700 dark:text-orange-300'}">
+                  Pytanie ${i + 1} · ${isOk ? 'Poprawnie' : 'Do poprawy'}
+                </span>
+                <span class="text-xs text-slate-400">${q.topic}</span>
+              </div>
+              <div class="font-medium">${q.question}</div>
+              <div class="text-xs text-slate-600 dark:text-slate-300">
+                Twoja odpowiedź: <strong>${userText}</strong> ${!isOk ? ` &nbsp;|&nbsp; Poprawna: <strong class="text-forest-700 dark:text-forest-300">${correctOpt.text}</strong>` : ''}
+              </div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 pt-1">${q.explanation}</div>
+            </div>
+          `;
+        })
+        .join('');
+
+      const container = document.getElementById('examContainer');
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="text-center p-6 rounded-2xl bg-paper-50 dark:bg-[#0e1712] border border-forest-200/70 dark:border-forest-800 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Wynik symulatora</div>
+            <div class="font-serif text-4xl font-semibold text-forest-900 dark:text-forest-100">${score} / ${examQuestions.length} <span class="text-xl text-slate-400">(${pct}%)</span></div>
+            <div class="text-base font-bold ${gradeColor}">Ocena: ${grade}</div>
+            <div class="pt-2">
+              <button onclick="startExam()" class="px-5 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold">
+                Spróbuj jeszcze raz
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500">Szczegółowe omówienie odpowiedzi</h3>
+            ${reviewHtml}
+          </div>
+        </div>
+      `;
+      renderMath(container);
+    }
+
+    // =========================================================================
+    // 15. KOMPENDIUM (WYSZUKIWARKA)
+    // =========================================================================
+    function filterCompendium(query) {
+      const q = query.trim().toLowerCase();
+      document.querySelectorAll('.compendium-section').forEach((sec) => {
+        const text = sec.textContent.toLowerCase();
+        sec.classList.toggle('hidden', q !== '' && !text.includes(q));
+      });
+    }
+
+    // =========================================================================
+    // 16. PRZYKŁADOWE ZADANIA KROK PO KROKU
+    // =========================================================================
+    let taskFilter = 'Wszystkie';
+    const taskRevealedSteps = {};
+
+    function renderTaskFilters() {
+      const cats = ['Wszystkie', 'Ciągi', 'Szeregi', 'Granice', 'Ciągłość', 'Asymptoty'];
+      const wrap = document.getElementById('taskCategoryFilters');
+      wrap.innerHTML = '';
+      cats.forEach((c) => {
+        const btn = document.createElement('button');
+        const active = c === taskFilter;
+        btn.className = active
+          ? 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-forest-700 text-white shadow-sm'
+          : 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-[#16241d] text-slate-600 dark:text-slate-300 border border-forest-200/80 dark:border-forest-800 hover:bg-forest-50';
+        btn.textContent = c;
+        btn.onclick = () => {
+          taskFilter = c;
+          renderTasks();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderTasks() {
+      renderTaskFilters();
+      const list = document.getElementById('tasksList');
+      const filtered = taskFilter === 'Wszystkie' ? WORKED_TASKS : WORKED_TASKS.filter((t) => t.category === taskFilter);
+
+      list.innerHTML = filtered
+        .map((task) => {
+          const revealed = taskRevealedSteps[task.id] || 0;
+          const isDone = appState.completedTasks.includes(task.id);
+          const stepsHtml = task.steps
+            .slice(0, revealed)
+            .map(
+              (s) =>
+                `<div class="p-4 rounded-2xl bg-forest-50/70 dark:bg-forest-950/40 border border-forest-200/60 dark:border-forest-800/80 text-sm leading-relaxed animate-fade-up">${s}</div>`
+            )
+            .join('');
+
+          return `
+            <div class="rounded-3xl bg-white dark:bg-[#14201a] border border-forest-200/80 dark:border-forest-800 shadow-sm p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-forest-100 dark:bg-forest-900 text-forest-800 dark:text-forest-200">${task.category}</span>
+                  <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-paper-100 dark:bg-[#1a2b22] text-slate-600 dark:text-slate-300">${task.method}</span>
+                  <span class="text-xs text-slate-400">&middot; ${task.difficulty}</span>
+                </div>
+                <button onclick="toggleTaskDone('${task.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
+                  isDone
+                    ? 'bg-forest-700 text-white border-forest-700'
+                    : 'bg-white dark:bg-[#16241d] text-slate-600 dark:text-slate-300 border-forest-200 dark:border-forest-800 hover:bg-forest-50'
+                }">
+                  ${isDone ? 'Przerobione ✓' : 'Oznacz jako przerobione'}
+                </button>
+              </div>
+
+              <div>
+                <h3 class="font-serif text-xl font-semibold text-forest-900 dark:text-forest-100">${task.title}</h3>
+                <div class="mt-2 p-4 rounded-2xl bg-paper-50 dark:bg-[#0e1712] border border-forest-100 dark:border-forest-900 text-sm sm:text-base leading-relaxed">
+                  ${task.problem}
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-warn-50/80 dark:bg-orange-950/30 border border-warn-100 dark:border-orange-900/50 text-xs sm:text-sm text-warn-700 dark:text-orange-200">
+                <strong>Wskazówka kolokwialna:</strong> ${task.tip}
+              </div>
+
+              ${revealed > 0 ? `<div class="space-y-2.5">${stepsHtml}</div>` : ''}
+
+              <div class="flex flex-wrap items-center gap-2 pt-2">
+                ${
+                  revealed < task.steps.length
+                    ? `<button onclick="revealTaskStep('${task.id}', ${revealed + 1})" class="px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs sm:text-sm font-semibold transition-colors">
+                        Pokaż krok ${revealed + 1} z ${task.steps.length}
+                      </button>
+                      <button onclick="revealTaskStep('${task.id}', ${task.steps.length})" class="px-4 py-2 rounded-xl bg-forest-50 dark:bg-forest-900/60 text-forest-800 dark:text-forest-200 border border-forest-200 dark:border-forest-800 text-xs sm:text-sm font-semibold hover:bg-forest-100 transition-colors">
+                        Pokaż całe rozwiązanie
+                      </button>`
+                    : `<button onclick="revealTaskStep('${task.id}', 0)" class="px-4 py-2 rounded-xl bg-paper-100 dark:bg-[#1a2b22] text-slate-600 dark:text-slate-300 text-xs sm:text-sm font-semibold">
+                        Zwiń rozwiązanie
+                      </button>`
+                }
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      renderMath(list);
+    }
+
+    function revealTaskStep(taskId, count) {
+      taskRevealedSteps[taskId] = count;
+      renderTasks();
+    }
+
+    function toggleTaskDone(taskId) {
+      if (appState.completedTasks.includes(taskId)) {
+        appState.completedTasks = appState.completedTasks.filter((id) => id !== taskId);
+      } else {
+        appState.completedTasks.push(taskId);
+        showToast('Zadanie oznaczone jako przerobione!');
+      }
+      saveState();
+      renderTasks();
+    }
+
+    // =========================================================================
+    // 17. INICJALIZACJA APLIKACJI
+    // =========================================================================
+    function initApp() {
+      loadState();
+      applyTheme();
+      updateReadinessIndicator();
+      buildFlashcardCategories();
+      renderTasks();
+      selectGame(appState.activeGame || 'flashcards');
+      switchMainTab(appState.activeTab || 'games');
+      renderMath(document.body);
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+    window.addEventListener('load', () => renderMath(document.body));
+  </script>
+</body>
+</html>
